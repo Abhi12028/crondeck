@@ -1,0 +1,68 @@
+/* CronDeck: design tokens and shared pieces. Layout lives in each component. */
+:root {
+  --bg:#ECEEF1; --surface:#FFFFFF; --surface-2:#F5F6F8; --surface-3:#EEF0F3; --line:#DCDFE4; --fg:#15181C; --muted:#5E6670; --faint:#8A929C;
+  --accent:#D45F26; --accent-soft:#D45F2618; --on-accent:#FFFFFF;
+  --ok:#2E9A58; --fail:#D03E36; --warn:#B8800E; --idle:#8B939D;
+  --log-bg:#FBFBFC; --err-row:#D03E3612; --warn-row:#B8800E12; --mark:#F5C84466;
+  --font-ui: system-ui, "Ubuntu", "Cantarell", sans-serif; --font-mono: ui-monospace, "Ubuntu Mono", "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#0E1013; --surface:#16191E; --surface-2:#1C2026; --surface-3:#22272E; --line:#2A2F37; --fg:#E6E9ED; --muted:#8E97A3; --faint:#69717C;
+  --accent:#F07B40; --accent-soft:#F07B4022; --ok:#3EBB70; --fail:#EF5B51; --warn:#DDA733; --idle:#6C747F;
+  --log-bg:#121519; --err-row:#EF5B511a; --warn-row:#DDA7331a; --mark:#F5C84440; color-scheme:dark } }
+
+* { box-sizing:border-box }
+html, body { height:100%; margin:0 }
+body { background:var(--bg); color:var(--fg); font:14px/1.5 var(--font-ui) }
+button, input, select, textarea { font:inherit; color:inherit }
+button { cursor:pointer }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+h2, h3 { margin:0; letter-spacing:-0.01em }
+h2 { font-size:20px } h3 { font-size:14px }
+p { margin:0 }
+
+.mono { font-family:var(--font-mono); font-size:12.5px }
+code { font-family:var(--font-mono); font-size:12px }
+.muted { color:var(--muted) }
+.small { font-size:12.5px }
+.eyebrow { font-size:11px; text-transform:uppercase; letter-spacing:0.09em; color:var(--muted); font-weight:600 }
+.err { color:var(--fail); font-size:13px }
+.warnline { color:var(--warn); font-size:12.5px }
+.note { font-size:12.5px; color:var(--muted); margin:0 }
+.empty { padding:40px 16px; color:var(--muted); text-align:center }
+
+.btn { border:1px solid var(--line); background:var(--surface); padding:5px 12px; border-radius:7px; font-weight:500; white-space:nowrap }
+.btn:hover:not(:disabled) { background:var(--surface-2) }
+.btn:disabled { opacity:.55; cursor:not-allowed }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent) }
+.btn.primary:hover:not(:disabled) { background:var(--accent); filter:brightness(1.07) }
+.btn.danger { color:var(--fail) }
+.btn.danger.solid { background:var(--fail); border-color:var(--fail); color:var(--on-accent) }
+.btn.sm { padding:2px 9px; font-size:12.5px }
+.spin { display:inline-block; width:11px; height:11px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin .8s linear infinite; vertical-align:-1px; margin-right:6px }
+@keyframes spin { to { transform:rotate(360deg) } }
+
+.input { font-family:var(--font-mono); font-size:14px; width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--fg) }
+textarea.input { font-size:12.5px; resize:vertical; min-height:78px }
+.input.changed { border-color:var(--accent) } .input.bad { border-color:var(--fail) }
+.chips { display:flex; flex-wrap:wrap; gap:6px }
+.chip { border:1px solid var(--line); background:var(--surface-2); border-radius:99px; padding:3px 11px; font-size:12.5px }
+.chip:hover { border-color:var(--accent); color:var(--accent) }
+.chip[aria-pressed="true"] { background:var(--fg); border-color:var(--fg); color:var(--bg) }
+
+.tag { font-size:11px; padding:1px 8px; border-radius:99px; border:1px solid var(--line); color:var(--muted) }
+.pill { font-size:12px; font-weight:600; padding:2px 9px; border-radius:99px; white-space:nowrap }
+.pill.ok { color:var(--ok); background:color-mix(in srgb, var(--ok) 14%, transparent) }
+.pill.missed { color:var(--warn); background:color-mix(in srgb, var(--warn) 16%, transparent) }
+.pill.fail, .pill.bad { color:var(--fail); background:color-mix(in srgb, var(--fail) 14%, transparent) }
+.pill.idle, .pill.paused { color:var(--idle); background:color-mix(in srgb, var(--idle) 16%, transparent) }
+.pill.new { color:var(--accent); background:var(--accent-soft) }
+.dot { width:10px; height:10px; border-radius:50%; flex:none }
+.dot.ok { background:var(--ok) } .dot.idle { background:var(--idle) } .dot.new { background:var(--accent) }
+.dot.missed { background:var(--warn) }
+.dot.fail, .dot.bad { background:var(--fail); box-shadow:0 0 0 3px color-mix(in srgb, var(--fail) 25%, transparent) }
+.dot.paused { border:1.5px solid var(--idle); background:repeating-linear-gradient(45deg, var(--idle) 0 2px, transparent 2px 4px) }
+.kv { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:13px; margin:0 }
+.kv dt { color:var(--muted) } .kv dd { margin:0; min-width:0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+
+@media (prefers-reduced-motion: reduce) { .spin { animation:none } }

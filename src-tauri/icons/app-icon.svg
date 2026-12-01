@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="1024" height="1024">
+  <!-- CronDeck: the cron wildcard as a clock face, orange hand pointing at the next run -->
+  <rect width="128" height="128" rx="30" fill="#1A1E24"/>
+  <rect x="1" y="1" width="126" height="126" rx="29" fill="none" stroke="#ffffff12" stroke-width="2"/>
+  <g stroke="#ECEFF3" stroke-width="13" stroke-linecap="round">
+    <line x1="64" y1="26" x2="64" y2="102"/>
+    <line x1="31.09" y1="45" x2="96.91" y2="83"/>
+    <line x1="31.09" y1="83" x2="96.91" y2="45"/>
+  </g>
+  <line x1="64" y1="64" x2="81" y2="34.56" stroke="#F07B40" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="64" cy="64" r="7" fill="#1A1E24"/>
+  <circle cx="64" cy="64" r="3.5" fill="#F07B40"/>
+</svg>
