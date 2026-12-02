@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CronDeck for Linux</title>
+<meta name="description" content="CronDeck shows every cron job and systemd timer on your Linux machine in one place: when it runs, whether it worked, and what it printed.">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<meta property="og:title" content="CronDeck: cron, finally visible">
+<meta property="og:description" content="Every cron job and systemd timer on your Linux machine, on one screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@400;500;700;800&family=Ubuntu+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  big product showcase (Linear / Raycast style) for Linux users
+   IDEA   the app window itself, glowing in the dark like a terminal at night; the clock-dial icon returns as the playground
+   PICTURE a live 24-hour dial: each sample job a ring of run ticks, failures in red, an orange hand at the real time; visitors type a schedule and it lights the outer ring
+   COLOUR charcoal #1A1E24 from the icon, white sections, CronDeck orange #F07B40, ok green, fail red
+   TYPE   Ubuntu Sans 800 + Ubuntu Sans, Ubuntu Sans Mono for cron lines
+   LAYOUT home: title across the top, dial (large) beside the schedule decoder; inner pages: charcoal title band then white bands; phone stacks title, dial, decoder */
+:root{color-scheme:dark;
+ --bg:light-dark(#ffffff,#0e1013);--alt:light-dark(#f3f4f6,#14171b);--ink:light-dark(#15181c,#e6e9ed);--muted:light-dark(#545c66,#97a0ab);
+ --line:light-dark(#dcdfe4,#2a2f37);--surf:light-dark(#ffffff,#16191e);--surf2:light-dark(#f5f6f8,#1c2026);
+ --acc:light-dark(#d45f26,#f07b40);--ok:light-dark(#2e9a58,#3ebb70);--fail:light-dark(#d03e36,#ef5b51);--warn:light-dark(#b8800e,#dda733);--idle:light-dark(#8b939d,#6c747f);
+ --hero:#1a1e24;--hero2:#232830;--heroink:#eceff3;--heromuted:#a3abb6;--orange:#f07b40;--red:#ef5b51;--green:#3ebb70;
+ --mono:"Ubuntu Sans Mono",ui-monospace,"DejaVu Sans Mono",monospace}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Ubuntu Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+svg{max-width:100%}
+code,pre,.mono{font-family:var(--mono)}
+code{overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,72px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800}
+h3{font-size:19px;font-weight:700;line-height:1.25}
+p{margin:0}
+.lede{font-size:clamp(17px,1.6vw,20px);max-width:60ch}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:10px;text-decoration:none;border:1px solid transparent;cursor:pointer;font:inherit;font-weight:700}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.btn.pri{background:var(--orange);color:#1a1e24}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sec{border-color:#ffffff40;color:var(--heroink)}
+.btn.sec:hover{background:#ffffff12}
+.btn.line{border-color:var(--line);color:var(--ink)}
+.btn.line:hover{background:var(--surf2)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+/* nav */
+.top{background:var(--hero);color:var(--heroink);position:sticky;top:0;z-index:5;border-bottom:1px solid #ffffff12}
+nav{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:12px max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none;margin-right:auto}
+.brand svg{width:32px;height:32px}
+.links{display:flex;gap:2px;flex-wrap:wrap}
+.links a{color:var(--heromuted);text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500}
+.links a:hover{color:var(--heroink);background:#ffffff10}
+.links a[aria-current=page]{color:var(--heroink);background:#ffffff18}
+.links a.gh{color:var(--orange)}
+.page[hidden]{display:none}
+/* home hero */
+.hero{background:var(--hero);color:var(--heroink)}
+.hero h1 span{color:var(--heromuted)}
+.herohead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 56px;align-items:end}
+.herohead .lede{color:var(--heromuted)}
+.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(28px,4vw,48px)}
+.dialfig{margin:0;display:grid;gap:14px;justify-items:center}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;color:var(--heromuted);font-size:14px;max-width:620px}
+.key i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.key .rings{flex-basis:100%;text-align:center;font-size:13.5px}
+.dial{position:relative;aspect-ratio:1;max-width:620px;width:100%;justify-self:center}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.dial text{font-family:"Ubuntu Sans",sans-serif;paint-order:stroke;stroke:var(--hero);stroke-width:4px}
+.deco{background:var(--hero2);border:1px solid #ffffff18;border-radius:16px;padding:clamp(18px,2.4vw,28px)}
+.deco label{display:block;font-weight:700;margin-bottom:8px}
+.deco input{width:100%;font:600 clamp(20px,2.4vw,26px)/1.2 var(--mono);padding:12px 14px;border-radius:10px;border:1.5px solid #ffffff30;background:#12151a;color:var(--heroink)}
+.deco input.bad{border-color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips button{min-height:36px;border:1px solid #ffffff26;background:transparent;color:var(--heromuted);border-radius:99px;padding:0 12px;font:500 14px/1 var(--mono);cursor:pointer}
+.chips button:hover{color:var(--heroink);border-color:var(--orange)}
+.chips button[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#1a1e24}
+.says{font-size:clamp(22px,2.4vw,28px);font-weight:800;line-height:1.15;margin-top:22px;min-height:1.2em}
+.says.bad{color:var(--red);font-size:17px;font-weight:600}
+.count{color:var(--heromuted);margin-top:6px;font-size:15px}
+.next{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:2px;font-family:var(--mono);font-size:15px}
+.next li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #ffffff14}
+.next li span:last-child{color:var(--heromuted);white-space:nowrap}
+.deco small{display:block;color:var(--heromuted);margin-top:14px;font-size:13.5px}
+/* three questions */
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);margin-top:32px}
+.q{border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:14px;align-content:start;background:var(--surf)}
+.q .vis{background:var(--surf2);border-radius:10px;padding:14px;min-height:118px;display:grid;align-content:center;gap:8px}
+.q p{color:var(--muted)}
+.when{font-family:var(--mono);font-size:15px}
+.when b{display:block;font-family:"Ubuntu Sans",sans-serif;font-size:19px;color:var(--acc)}
+.strip{display:flex;align-items:flex-end;gap:3px;height:64px}
+.strip i{flex:1;border-radius:2px 2px 0 0;background:color-mix(in srgb,var(--ok) 70%,transparent)}
+.strip i.f{background:var(--fail)}
+.errline{font-family:var(--mono);font-size:13px;line-height:1.6}
+.errline div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.errline .e{color:var(--fail);font-weight:600;background:color-mix(in srgb,var(--fail) 12%,transparent);border-radius:4px;padding:0 4px}
+.stack3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.closer{background:var(--orange);color:#1a1e24}
+.closer .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
+.closer .btn{background:#1a1e24;color:#fff}
+.closer .btn.ghost{background:transparent;border-color:#1a1e2466;color:#1a1e24}
+/* inner page head */
+.phead{background:var(--hero);color:var(--heroink)}
+.phead .lede{color:var(--heromuted);margin-top:14px}
+.phead h1{font-size:clamp(34px,4.6vw,56px)}
+/* app window mock */
+.win{background:var(--surf);color:var(--ink);border-radius:14px;border:1px solid var(--line);overflow:hidden;box-shadow:0 30px 60px #00000040;font-size:13.5px;margin-top:36px}
+.titlebar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--line);font-weight:600}
+.titlebar .tl{display:flex;gap:7px;margin-left:auto}
+.titlebar .tl i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.panes{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.list{border-right:1px solid var(--line)}
+.lhead{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}
+.lhead b{color:var(--ink)}
+.row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line)}
+.row.sel{background:color-mix(in srgb,var(--acc) 9%,transparent);box-shadow:inset 3px 0 var(--acc)}
+.row .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sc{grid-column:2;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nx{grid-row:1/3;grid-column:3;text-align:right;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;grid-row:1/3}
+.dot.ok{background:var(--ok)}.dot.fail{background:var(--fail);box-shadow:0 0 0 3px color-mix(in srgb,var(--fail) 25%,transparent)}
+.dot.paused{border:1.5px solid var(--idle);background:repeating-linear-gradient(45deg,var(--idle) 0 2px,transparent 2px 4px)}
+.tag{font-size:11px;padding:0 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-left:6px;font-weight:500}
+.detail{padding:16px 18px;display:grid;gap:14px;align-content:start}
+.dtitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dtitle h4{margin:0;font-size:18px}
+.pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.pill.fail{color:var(--fail);background:color-mix(in srgb,var(--fail) 14%,transparent)}
+.cronl{font-family:var(--mono);font-size:12.5px;background:var(--surf2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--surf2);border-radius:8px;padding:8px 10px}
+.stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.stats small{color:var(--muted);font-size:12px}
+.errc{border:1px solid color-mix(in srgb,var(--fail) 40%,var(--line));background:color-mix(in srgb,var(--fail) 7%,var(--surf));border-radius:10px;padding:10px 12px;display:grid;gap:4px}
+.errc .msg{font-family:var(--mono);font-weight:600;color:var(--fail);font-size:12.5px;overflow-wrap:anywhere}
+.errc small,.cap{color:var(--muted);font-size:13px}
+/* feature rows */
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,72px);align-items:center}
+.feat.flip > :first-child{order:2}
+.feat + .feat{margin-top:clamp(56px,7vw,96px)}
+ul.ticks{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+ul.ticks li{padding-left:22px;position:relative}
+ul.ticks li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:3px;border-radius:2px;background:var(--acc)}
+.feat p{margin-top:14px;color:var(--muted);max-width:56ch}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 12px 30px color-mix(in srgb,var(--ink) 8%,transparent)}
+.plain{display:grid;gap:10px}
+.plain div{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:16px;align-items:center;padding:10px 12px;border-radius:9px;background:var(--surf2)}
+.plain code{font-size:14px;white-space:nowrap}
+.plain span{color:var(--muted);font-size:14.5px}
+.steps{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.steps b{flex:1;text-align:center;padding:6px 8px;border-radius:8px;font-size:13px;background:var(--surf2);color:var(--muted);font-weight:600;white-space:nowrap}
+.steps b.on{background:var(--acc);color:#fff}
+.week{display:grid;grid-template-columns:2.6em repeat(24,minmax(0,1fr));gap:2px;font-size:11.5px;color:var(--muted)}
+.week i{height:14px;border-radius:2px;background:var(--surf2)}
+.week i.on{background:var(--acc)}
+.sent{margin-top:14px;font-size:15px}
+.sent b{color:var(--acc)}
+.log{font-family:var(--mono);font-size:12.5px;line-height:1.7;background:var(--surf2);border-radius:9px;padding:8px 0;overflow-x:auto}
+.log div{display:grid;grid-template-columns:2.4em 5.6em 3.6em max-content;gap:10px;padding:0 12px;white-space:nowrap}
+.log .n{color:var(--muted);text-align:right}
+.log .e{background:color-mix(in srgb,var(--fail) 12%,transparent)}
+.log .e .lv{color:var(--fail);font-weight:600}
+.log .w .lv{color:var(--warn);font-weight:600}
+.log mark{background:#f5c84466;color:inherit}
+.loghead{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.loghead span{font-size:12.5px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted)}
+.loghead span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin-top:28px}
+.tile{border-top:3px solid var(--acc);padding-top:14px}
+.tile p{color:var(--muted);margin-top:6px;font-size:15.5px}
+.alt{background:var(--alt)}
+/* how it works */
+.dark{background:var(--hero);color:var(--heroink)}
+.dark p{color:var(--heromuted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);margin-top:28px}
+ol.flow{margin:0;padding:0;list-style:none;display:grid;gap:0;counter-reset:s}
+ol.flow li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+ol.flow li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800}
+pre{margin:0;overflow-x:auto;font-size:14px;line-height:1.65;padding:16px 18px;border-radius:12px}
+.dark pre,pre.dk{background:#0f1216;border:1px solid #ffffff18;color:#d7dce2}
+pre .c{color:#8b95a1}pre .o{color:var(--orange)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+/* install */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.codebox{position:relative}
+.codebox pre{background:var(--surf2);border:1px solid var(--line);padding-top:52px}
+.copy{position:absolute;top:10px;right:10px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.req{display:grid;gap:14px}
+.req div{border-top:1px solid var(--line);padding-top:12px}
+.req h3{font-size:16px;margin-bottom:4px}
+.req p{color:var(--muted);font-size:15px}
+.note{margin-top:14px;font-size:14.5px;color:var(--muted)}
+.numh{display:flex;gap:12px;align-items:center;margin:34px 0 12px}
+.numh b{width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
+.numh h3{font-size:21px}
+/* about */
+.road{display:grid;gap:0;margin-top:20px}
+.road div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.road span{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--surf2);color:var(--muted);white-space:nowrap}
+.road span.done{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+footer{background:var(--hero);color:var(--heromuted);font-size:14.5px}
+footer .wrap{display:flex;gap:12px 28px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--heroink)}
+.two.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+@media(max-width:900px){.two.wide,.herohead,.stage,.feat,.two,.stack3{grid-template-columns:minmax(0,1fr)}.feat.flip > :first-child{order:0}.qs{grid-template-columns:minmax(0,1fr)}.herohead{align-items:start}}
+@media(max-width:720px){.panes{grid-template-columns:minmax(0,1fr)}.list{border-right:0;border-bottom:1px solid var(--line)}.row:nth-child(n+6){display:none}.links a{padding:10px 8px}}
+@media(max-width:480px){.stats b{font-size:16px}.plain div{grid-template-columns:minmax(0,1fr);gap:2px}nav{padding-block:8px}.links a{font-size:15px;padding:8px 7px}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none!important}}
+@keyframes pulse{from{opacity:0}to{opacity:1}}
+.pulse{animation:pulse .5s ease-out}
+/* ---- showcase layer ---- */
+body{background:#0b0d10}
+.top{background:color-mix(in srgb,#0b0d10 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.btn.big{min-height:52px;padding:0 24px;font-size:17px;border-radius:12px}
+.btn.pri{box-shadow:0 0 0 1px #f07b40,0 8px 30px #f07b4055}
+.sx-hero{position:relative;overflow:hidden;background:radial-gradient(70% 55% at 50% 0%,#f07b402e,transparent 70%),#0b0d10;color:var(--heroink);padding:clamp(56px,9vw,120px) max(5vw,16px) 0}
+.sx-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(60% 50% at 50% 20%,#000,transparent);mask-image:radial-gradient(60% 50% at 50% 20%,#000,transparent);pointer-events:none}
+.sx-in{position:relative;max-width:980px;margin:0 auto;text-align:center;display:grid;justify-items:center}
+.sx-badge{display:inline-flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border-radius:99px;border:1px solid #ffffff22;background:#ffffff08;color:var(--heromuted);text-decoration:none;font-size:14.5px}
+.sx-badge span{background:#f07b40;color:#1a1e24;font-weight:700;border-radius:99px;padding:2px 10px;font-size:13px}
+.sx-badge:hover{border-color:#f07b4088;color:var(--heroink)}
+.sx-h1,.sx-h2{font-size:clamp(46px,9vw,112px);font-weight:800;letter-spacing:-.045em;line-height:.98;margin-top:26px;background:linear-gradient(180deg,#ffffff 30%,#9aa3ae);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
+.sx-h2{font-size:clamp(40px,7vw,88px);margin-top:22px}
+.sx-sub{font-size:clamp(18px,2vw,22px);color:var(--heromuted);max-width:40em;margin-top:22px;text-wrap:balance}
+.sx-cta{justify-content:center;margin-top:34px}
+.sx-meta{margin-top:20px;color:#7d8692;font-size:14.5px}
+.sx-stage{position:relative;max-width:1180px;margin:clamp(48px,7vw,88px) auto 0;perspective:1600px}
+.sx-glow{position:absolute;left:10%;right:10%;top:8%;height:70%;background:radial-gradient(closest-side,#f07b4066,#f07b4000);filter:blur(40px);pointer-events:none}
+.sx-frame{position:relative;padding:1px;border-radius:16px 16px 0 0;background:linear-gradient(180deg,#f07b40aa,#ffffff22 35%,#ffffff0a);transform-origin:50% 0;will-change:transform;transform:perspective(1600px) rotateX(18deg) scale(.94)}
+.sx-win{margin:0;border:0;border-radius:15px 15px 0 0;box-shadow:0 40px 120px #000c}
+.sx-note{position:relative;text-align:right;color:#7d8692;font-size:13px;padding:10px 4px 18px}
+.sx-marq{background:#0b0d10;border-block:1px solid #ffffff12;padding:26px 0;text-align:center;overflow:hidden}
+.sx-marq p{color:#7d8692;font-size:14px;margin-bottom:14px}
+.sx-track{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.sx-row{display:flex;gap:14px;width:max-content;animation:marq 38s linear infinite}
+.sx-row span{font-family:var(--mono);font-size:17px;color:#c9cfd6;border:1px solid #ffffff18;border-radius:10px;padding:8px 16px;white-space:nowrap;background:#ffffff06}
+@keyframes marq{to{transform:translateX(-50%)}}
+.sx-head{text-align:center;display:grid;justify-items:center;gap:14px;margin-bottom:clamp(32px,5vw,56px)}
+.sx-head h2{font-size:clamp(34px,5vw,60px);letter-spacing:-.035em}
+.sx-head p{color:var(--muted);font-size:clamp(17px,1.6vw,20px);max-width:44em;text-wrap:balance}
+.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.bx{position:relative;border-radius:20px;padding:22px;background:linear-gradient(180deg,#171a20,#111318);border:1px solid #ffffff14;display:grid;grid-template-rows:1fr auto auto;gap:10px;overflow:hidden;transition:border-color .3s,transform .3s}
+.bx:hover{border-color:#f07b4066;transform:translateY(-3px)}
+.bx::before{content:"";position:absolute;inset:-1px;background:radial-gradient(400px 200px at var(--mx,50%) var(--my,0%),#f07b401f,transparent 70%);pointer-events:none;opacity:0;transition:opacity .3s}
+.bx:hover::before{opacity:1}
+.bx.s2{grid-column:span 2}
+.bx h3{font-size:20px;margin-top:8px}
+.bx p{color:var(--muted);font-size:15.5px}
+.bx-vis{min-height:150px;border-radius:14px;background:#0d0f13;border:1px solid #ffffff0f;padding:16px;display:grid;align-content:center;gap:12px}
+.sx-tr{grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:18px;padding-inline:clamp(16px,3vw,32px)}
+.sx-tr code{font-size:clamp(20px,2.6vw,30px);font-weight:600;color:#eceff3;white-space:nowrap}
+.sx-tr b{font-size:clamp(20px,2.6vw,30px);color:#f07b40;letter-spacing:-.02em;line-height:1.1}
+.sx-tr .sx-arrow{font-size:26px;color:#7d8692}
+.sx-tr code,.sx-tr b{transition:opacity .35s,transform .35s}
+.sx-tr.swap code,.sx-tr.swap b{opacity:0;transform:translateY(8px)}
+.bx-nums{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px}
+.bx-nums b{color:var(--ink);font-size:18px}
+.strip.grow i{transform-origin:bottom;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv:not(.in) .strip.grow i{transform:scaleY(.05)}
+.mini24{position:relative;display:grid;gap:6px}
+.mini24 .ln{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;align-items:center;font-size:13px;color:#c9cfd6}
+.mini24 .ln span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini24 .tr{position:relative;height:16px;border-bottom:1px dashed #ffffff1a}
+.mini24 .tr i{position:absolute;top:2px;width:3px;height:12px;border-radius:2px;background:#3ebb70;transform:translateX(-1px)}
+.mini24 .tr i.f{background:#ef5b51;width:5px}
+.mini24 .tr i.p{background:#6c747f;opacity:.6}
+.mini24 .hrs{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;font-size:12px;color:#7d8692}
+.mini24 .hrs div{display:flex;justify-content:space-between}
+.mini24 .nowl{position:absolute;top:-4px;bottom:18px;width:2px;background:#f07b40;box-shadow:0 0 12px #f07b40}
+.toast{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;background:#22262d;border:1px solid #ffffff18;border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px #0009}
+.toast .ti{width:36px;height:36px;border-radius:9px;background:#1a1e24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cg stroke='%23ECEFF3' stroke-width='13' stroke-linecap='round'%3E%3Cline x1='64' y1='26' x2='64' y2='102'/%3E%3Cline x1='31' y1='45' x2='97' y2='83'/%3E%3Cline x1='31' y1='83' x2='97' y2='45'/%3E%3C/g%3E%3Cline x1='64' y1='64' x2='81' y2='35' stroke='%23F07B40' stroke-width='11' stroke-linecap='round'/%3E%3C/svg%3E") center/70% no-repeat}
+.toast b{display:block;font-size:15px}
+.toast span{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast small{color:#7d8692;font-size:12.5px}
+.rv:not(.in) .toast{transform:translateY(-14px);opacity:0}
+.toast{transition:transform .6s .2s,opacity .6s .2s}
+.bk{display:grid;gap:6px}
+.bk div{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:9px;background:#ffffff07;font-size:14.5px}
+.bk div:first-child{background:#f07b401c;outline:1px solid #f07b4055}
+.bk u{color:#f07b40;text-decoration:none;font-weight:600;font-size:13.5px}
+.sx-try{background:radial-gradient(60% 60% at 30% 50%,#f07b4014,transparent 70%),#0b0d10}
+.sx-try .stage{margin-top:0}
+.sx-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:center}
+.sx-end{position:relative;overflow:hidden;padding:clamp(72px,10vw,140px) max(5vw,16px);background:#0b0d10;border-top:1px solid #ffffff10}
+.sx-glow.end{left:20%;right:20%;top:20%;height:80%}
+.sx-logo{width:84px;height:84px;filter:drop-shadow(0 10px 40px #f07b4066)}
+.phead{background:radial-gradient(70% 90% at 50% 0%,#f07b4024,transparent 70%),#0b0d10;text-align:center}
+.phead .wrap{display:grid;justify-items:center}
+.phead h1{background:linear-gradient(180deg,#fff 30%,#9aa3ae);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.04em;font-size:clamp(38px,6vw,72px)}
+.phead .lede{text-align:center;text-wrap:balance}
+.phead .win{width:100%;text-align:left}
+.alt{background:#101216}
+.card{background:#14171c;border-color:#ffffff14;box-shadow:none}
+footer{background:#0b0d10;border-top:1px solid #ffffff10}
+/* scroll reveal: only when JS has opted in */
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+@media(max-width:900px){.bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sx-split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.bento{grid-template-columns:minmax(0,1fr)}.bx.s2{grid-column:auto}.sx-tr{grid-template-columns:minmax(0,1fr);justify-items:start;gap:6px}.sx-tr .sx-arrow{transform:rotate(90deg)}.mini24 .ln,.mini24 .hrs{grid-template-columns:6em minmax(0,1fr)}.mini24 .hrs div span:nth-child(even){display:none}.sx-frame{transform:none!important}}
+@media(prefers-reduced-motion:reduce){.sx-row{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.js .rv{opacity:1;transform:none;transition:none}.sx-frame{transform:none!important}.strip.grow i,.toast{transition:none}.rv:not(.in) .strip.grow i{transform:none}.rv:not(.in) .toast{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<header class="top">
+ <nav aria-label="Main">
+  <a class="brand" href="#home"><svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#2a3039"/><g stroke="#ECEFF3" stroke-width="13" stroke-linecap="round"><line x1="64" y1="26" x2="64" y2="102"/><line x1="31.09" y1="45" x2="96.91" y2="83"/><line x1="31.09" y1="83" x2="96.91" y2="45"/></g><line x1="64" y1="64" x2="81" y2="34.56" stroke="#F07B40" stroke-width="11" stroke-linecap="round"/><circle cx="64" cy="64" r="7" fill="#2a3039"/><circle cx="64" cy="64" r="3.5" fill="#F07B40"/></svg>CronDeck</a>
+  <div class="links"><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#install">Install</a><a href="#about">About</a><a class="gh" href="https://github.com/Abhi12028/crondeck">GitHub</a></div>
+ </nav>
+</header>
+
+<!-- HOME -->
+<div class="page" data-page="home">
+ <section class="sx-hero">
+  <div class="sx-grid" aria-hidden="true"></div>
+  <div class="sx-in">
+   <a class="sx-badge" href="https://github.com/Abhi12028/crondeck"><span>New</span>Open source on GitHub, MIT licensed &rarr;</a>
+   <h1 class="sx-h1">Cron, finally visible.</h1>
+   <p class="sx-sub">Every cron job and systemd timer on your Linux machine, on one screen. See when each one runs, whether it worked, and exactly what it printed.</p>
+   <div class="cta sx-cta"><a class="btn pri big" href="#install">Install CronDeck</a><a class="btn sec big" href="https://github.com/Abhi12028/crondeck"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Star on GitHub</a></div>
+   <p class="sx-meta">Free · Linux · Tauri 2 + Rust · Your data never leaves your machine</p>
+  </div>
+  <div class="sx-stage">
+   <div class="sx-glow" aria-hidden="true"></div>
+   <div class="sx-frame" id="tilt">
+    <div class="win sx-win" role="img" aria-label="The CronDeck window: a list of jobs on the left, and the run history of a failing job on the right">
+     <div class="titlebar">CronDeck<div class="tl"><i></i><i></i><i></i></div></div>
+     <div class="panes">
+      <div class="list"><div class="lhead"><b>8 jobs</b>· 1 failing · 1 paused</div><div class="rowsT"></div></div>
+      <div class="detail">
+       <div class="dtitle"><h4>Sync photos</h4><span class="pill fail">Failed</span><span class="tag">tracked</span></div>
+       <div class="cronl">*/15 * * * * rsync -a ~/Pictures/ nas:/photos/</div>
+       <div class="stats"><div><b>93%</b><small>succeeded</small></div><div><b>41 s</b><small>average run</small></div><div><b>12 min</b><small>since last failure</small></div></div>
+       <div><div class="strip stripT" aria-hidden="true"></div><small class="cap">Last 30 runs. Height is duration, red is a failure.</small></div>
+       <div class="errc"><span class="msg">rsync: connection unexpectedly closed (code 12)</span><small>Same error in 2 of the last 30 runs · <u>Go to error</u></small></div>
+      </div>
+     </div>
+    </div>
+   </div>
+   <p class="sx-note">Illustration of the app with sample jobs.</p>
+  </div>
+ </section>
+
+ <section class="sx-marq" aria-label="Sources CronDeck reads">
+  <p>Reads what's already on your system</p>
+  <div class="sx-track"><div class="sx-row" id="marq"></div></div>
+ </section>
+
+ <section class="band">
+  <div class="wrap">
+   <div class="sx-head rv"><h2>One window. Every answer.</h2><p>Cron is reliable but silent. CronDeck tells you what it's doing, and what went wrong.</p></div>
+   <div class="bento">
+    <article class="bx s2 rv">
+     <div class="bx-vis sx-tr"><code id="trC">30 2 * * 1-5</code><span class="sx-arrow" aria-hidden="true">&rarr;</span><b id="trE">Weekdays at 02:30</b></div>
+     <h3>Schedules you can read</h3><p>Every expression translated to plain English, with the next runs listed.</p>
+    </article>
+    <article class="bx rv">
+     <div class="bx-vis"><div class="strip grow stripT" aria-hidden="true"></div><div class="bx-nums"><span><b>93%</b> succeeded</span><span><b>41 s</b> average</span></div></div>
+     <h3>Every run, recorded</h3><p>Exit code, duration and output for each run of a tracked job.</p>
+    </article>
+    <article class="bx rv">
+     <div class="bx-vis"><div class="errc"><span class="msg">rsync: connection unexpectedly closed (code 12)</span><small>Same error in 2 of the last 30 runs</small></div></div>
+     <h3>The error, found for you</h3><p>The log viewer jumps to the failing line and tells you if it happened before.</p>
+    </article>
+    <article class="bx s2 rv">
+     <div class="bx-vis"><div class="mini24" id="mini24"></div></div>
+     <h3>Your whole day on one line</h3><p>Every run planned for today on a single 24-hour strip. Spot the gaps, the pile-ups and the failure at 09:15.</p>
+    </article>
+    <article class="bx rv">
+     <div class="bx-vis"><div class="steps"><b>What</b><b class="on">When</b><b>Output</b><b>Review</b></div><div class="week weekT"></div></div>
+     <h3>No cron syntax needed</h3><p>A four-step builder with buttons for days and times.</p>
+    </article>
+    <article class="bx rv">
+     <div class="bx-vis"><div class="toast"><div class="ti" aria-hidden="true"></div><div><b>Sync photos failed</b><span>exit 12 · rsync: connection closed</span></div><small>now</small></div></div>
+     <h3>Know when it breaks</h3><p>A desktop notification the moment a run fails.</p>
+    </article>
+    <article class="bx rv">
+     <div class="bx-vis"><div class="bk"><div><span>Today 13:02</span><u>Restore</u></div><div><span>Today 09:47</span><u>Restore</u></div><div><span>Yesterday 22:15</span><u>Restore</u></div></div></div>
+     <h3>Undo anything</h3><p>Your crontab is backed up before every change. The last 50 are kept.</p>
+    </article>
+   </div>
+  </div>
+ </section>
+
+ <section class="band sx-try">
+  <div class="wrap">
+   <div class="sx-head rv"><h2>Try it right now.</h2><p>Type any cron schedule. This runs CronDeck's own parser, right here in your browser.</p></div>
+   <div class="stage rv">
+    <figure class="dialfig"><div class="dial" role="img" aria-label="A 24-hour dial of today. Each ring is a job and each tick is one run. Red ticks are failed runs. The orange hand points at the current time."><svg id="dial"></svg></div><figcaption class="key"><span><i style="background:#3ebb70"></i>ran</span><span><i style="background:#ef5b51"></i>failed</span><span><i style="background:#6c747f"></i>still to come</span><span><i style="background:#f07b40"></i>your schedule</span><span class="rings">Rings from the centre: Back up workspace, Restart dev database, certbot.timer, Ping uptime monitor, Sync photos. Sample jobs.</span></figcaption></figure>
+    <div class="deco">
+     <label for="expr">Your schedule</label>
+     <input id="expr" value="30 2 * * 1-5" spellcheck="false" autocomplete="off" aria-describedby="says">
+     <div class="chips" id="chips"></div>
+     <p class="says" id="says" aria-live="polite"></p>
+     <p class="count" id="count"></p>
+     <ul class="next" id="next"></ul>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="band">
+  <div class="wrap sx-split rv">
+   <div>
+    <h2>One line of shell. A full history.</h2>
+    <p class="muted" style="margin-top:14px;max-width:50ch">Tracked jobs run through a tiny helper that records each run, then exits with the job's own code. Cron and mail behave exactly as before.</p>
+    <div class="cta"><a class="btn line" href="#how-it-works">How it works &rarr;</a></div>
+   </div>
+   <pre class="dk"><span class="c"># crondeck: name="Back up workspace"</span>
+<span class="o">0 2 * * *</span> $HOME/.local/bin/crondeck-run back-up-workspace \
+  --notify --keep 30 -- 'rsync -a ~/workspace /mnt/backup'</pre>
+  </div>
+ </section>
+
+ <section class="sx-end">
+  <div class="sx-glow end" aria-hidden="true"></div>
+  <div class="sx-in rv">
+   <svg class="sx-logo" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#1A1E24"/><rect x="1" y="1" width="126" height="126" rx="29" fill="none" stroke="#ffffff22" stroke-width="2"/><g stroke="#ECEFF3" stroke-width="13" stroke-linecap="round"><line x1="64" y1="26" x2="64" y2="102"/><line x1="31.09" y1="45" x2="96.91" y2="83"/><line x1="31.09" y1="83" x2="96.91" y2="45"/></g><line x1="64" y1="64" x2="81" y2="34.56" stroke="#F07B40" stroke-width="11" stroke-linecap="round"/><circle cx="64" cy="64" r="7" fill="#1A1E24"/><circle cx="64" cy="64" r="3.5" fill="#F07B40"/></svg>
+   <h2 class="sx-h2">See what cron is doing.</h2>
+   <p class="sx-sub">Free and open source. Built for Linux.</p>
+   <div class="cta sx-cta"><a class="btn pri big" href="#install">Install CronDeck</a><a class="btn sec big" href="#features">Explore features</a></div>
+  </div>
+ </section>
+</div>
+
+<!-- FEATURES -->
+<div class="page" data-page="features" hidden>
+ <section class="phead band">
+  <div class="wrap">
+   <h1>Everything cron, in one window.</h1>
+   <p class="lede">CronDeck reads what is already on your system. Nothing changes until you edit a job.</p>
+   <div class="win" role="img" aria-label="The CronDeck window: a list of jobs, and the run history of a failing job">
+    <div class="titlebar">CronDeck<div class="tl"><i></i><i></i><i></i></div></div>
+    <div class="panes">
+     <div class="list"><div class="lhead"><b>8 jobs</b>· 1 failing · 1 paused</div><div class="rowsT"></div></div>
+     <div class="detail">
+      <div class="dtitle"><h4>Sync photos</h4><span class="pill fail">Failed</span><span class="tag">tracked</span></div>
+      <div class="cronl">*/15 * * * * rsync -a ~/Pictures/ nas:/photos/</div>
+      <div class="stats"><div><b>93%</b><small>succeeded</small></div><div><b>41 s</b><small>average run</small></div><div><b>12 min</b><small>since last failure</small></div></div>
+      <div><div class="strip stripT" aria-hidden="true"></div><small class="cap">Last 30 runs. Height is duration, red is a failure.</small></div>
+      <div class="errc"><span class="msg">rsync: connection unexpectedly closed (code 12)</span><small>Same error in 2 of the last 30 runs · <u>Go to error</u></small></div>
+     </div>
+    </div>
+   </div>
+   <p class="cap" style="color:var(--heromuted);margin-top:10px;text-align:right">Illustration of the app with sample jobs.</p>
+  </div>
+ </section>
+ <section class="band">
+  <div class="wrap">
+   <div class="feat">
+    <div>
+     <h2>See every job, from every source.</h2>
+     <p>Jobs live in several files and two different systems. CronDeck lists them all and translates each schedule.</p>
+     <ul class="ticks">
+      <li>Your crontab, <code>/etc/crontab</code> and <code>/etc/cron.d/*</code></li>
+      <li>systemd timers, both system and <code>--user</code></li>
+      <li>The last result, from <code>systemctl show</code> and the journal</li>
+      <li>A job's own log file, found from its <code>&gt;&gt; file.log</code> and shown</li>
+     </ul>
+    </div>
+    <div class="card plain" aria-label="Cron expressions with their plain-English meaning">
+     <div><code>30 2 * * 1-5</code><span>Weekdays at 02:30</span></div>
+     <div><code>*/15 * * * *</code><span>Every 15 minutes</span></div>
+     <div><code>0 9 1 * *</code><span>Day 1 of every month at 09:00</span></div>
+     <div><code>certbot.timer</code><span>Twice a day, at a random minute</span></div>
+    </div>
+   </div>
+   <div class="feat flip">
+    <div>
+     <h2>Create a job without learning cron.</h2>
+     <p>Four steps: What, When, Output, Review. Start from a template or write your own command.</p>
+     <ul class="ticks">
+      <li>Templates: run a script, back up a folder with rsync, clean up old files, call a URL</li>
+      <li>A 7-day grid shows exactly when the job will fire</li>
+      <li>A warning when many jobs already start in the same minute</li>
+      <li>Paths with spaces are quoted and <code>%</code> signs escaped for you</li>
+     </ul>
+    </div>
+    <div class="card">
+     <div class="steps"><b>What</b><b class="on">When</b><b>Output</b><b>Review</b></div>
+     <div class="week weekT"></div>
+     <p class="sent">Runs <b>at 02:00 and 14:00, Monday to Friday</b>. Next: tomorrow at 02:00.</p>
+    </div>
+   </div>
+   <div class="feat">
+    <div>
+     <h2>Find out why it failed.</h2>
+     <p>Tracked jobs keep every run separately, with its output, exit code and duration.</p>
+     <ul class="ticks">
+      <li>An error card with Go to error, and how often the same error happened</li>
+      <li>Search with highlighting, and a Problems filter</li>
+      <li>Timestamp and level columns, and folded Python tracebacks</li>
+      <li>A desktop notification when a run fails</li>
+     </ul>
+    </div>
+    <div class="card">
+     <div class="loghead"><span class="on">All lines</span><span>Problems 2</span><span>Wrap</span><span>Copy</span></div>
+     <div class="log" id="log"></div>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section class="band alt">
+  <div class="wrap">
+   <h2>Manage your crontab safely.</h2>
+   <div class="grid4">
+    <div class="tile"><h3>Edit</h3><p>Change a schedule or command, with presets and a live preview of what it means.</p></div>
+    <div class="tile"><h3>Pause and resume</h3><p>The line is commented out with a <code>#crondeck:paused</code> marker, not deleted.</p></div>
+    <div class="tile"><h3>Run now</h3><p>Runs the job straight away in a cron-like shell, with a 10-minute timeout.</p></div>
+    <div class="tile"><h3>Backups</h3><p>Saved before every change. The last 50 are kept, and any can be restored.</p></div>
+    <div class="tile"><h3>Safe writes</h3><p>Checks the line hasn't changed since you opened it, then installs with <code>crontab -</code>.</p></div>
+    <div class="tile"><h3>Delete</h3><p>Removes the job and its name comment together.</p></div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="page" data-page="how-it-works" hidden>
+ <section class="phead band">
+  <div class="wrap">
+   <h1>How run tracking works</h1>
+   <p class="lede">Cron doesn't remember how a job went. CronDeck adds a small helper that does, only for the jobs you choose to track.</p>
+  </div>
+ </section>
+ <section class="band">
+  <div class="wrap two" style="margin-top:0">
+   <div>
+    <h2>A tracked line</h2>
+    <p class="muted" style="margin-top:12px">Tracked jobs run through <code>crondeck-run</code>, a POSIX shell script that CronDeck installs in <code>~/.local/bin</code>. Before tracking a job, CronDeck shows you the exact change to its line.</p>
+    <pre class="dk" style="margin-top:20px"><span class="c"># crondeck: name="Back up workspace"</span>
+<span class="o">0 2 * * *</span> $HOME/.local/bin/crondeck-run back-up-workspace \
+  --notify --keep 30 -- 'rsync -a ~/workspace /mnt/backup'</pre>
+    <p class="muted" style="margin-top:16px">Untracked jobs are left exactly as they are.</p>
+   </div>
+   <div>
+    <h2>On every run, the helper:</h2>
+    <ol class="flow" style="margin-top:18px">
+     <li><span>Writes the output to <code>~/.local/share/crondeck/runs/&lt;job&gt;/&lt;start-ms&gt;.log</code></span></li>
+     <li><span>Records the start time, end time and exit code in a <code>.json</code> file beside it</span></li>
+     <li><span>Copies only the new lines from the job's own log file, if it has one</span></li>
+     <li><span>Sends a desktop notification with <code>notify-send</code> if the run fails</span></li>
+     <li><span>Deletes runs older than <code>--keep</code> days</span></li>
+     <li><span>Exits with the job's own exit code, so cron and mail behave as before</span></li>
+    </ol>
+   </div>
+  </div>
+ </section>
+ <section class="band alt">
+  <div class="wrap">
+   <h2>Where your data lives</h2>
+   <p class="muted" style="margin-top:12px">Everything stays in your home folder. Nothing is sent anywhere.</p>
+   <div class="scroll" style="margin-top:20px"><table>
+    <thead><tr><th>Path</th><th>What it holds</th></tr></thead>
+    <tbody>
+     <tr><td><code>~/.local/share/crondeck/backups/</code></td><td>A copy of your crontab before each change (last 50)</td></tr>
+     <tr><td><code>~/.local/share/crondeck/runs/&lt;job&gt;/</code></td><td>Output and result of each tracked run</td></tr>
+     <tr><td><code>~/.local/bin/crondeck-run</code></td><td>The run-tracking helper</td></tr>
+    </tbody></table></div>
+  </div>
+ </section>
+ <section class="band">
+  <div class="wrap two" style="margin-top:0">
+   <div>
+    <h2>Built with</h2>
+    <ul class="ticks">
+     <li><b>Tauri 2</b> with a Rust backend that reads crontabs, timers and the journal</li>
+     <li><b>SvelteKit</b> with Svelte 5 and TypeScript, built as a static site</li>
+     <li>Plain CSS with light and dark themes, no UI framework</li>
+     <li>Tests in Node and Rust, including an end-to-end test with a fake <code>crontab</code>, so the suite never touches your real one</li>
+    </ul>
+   </div>
+   <div>
+    <h2>What it reads</h2>
+    <ul class="ticks">
+     <li><code>crontab -l</code> for your own jobs</li>
+     <li><code>/etc/crontab</code> and <code>/etc/cron.d/*</code>, read-only</li>
+     <li><code>systemctl</code> and <code>systemd-analyze</code> for timers</li>
+     <li><code>journalctl -t CRON</code> for when cron jobs started</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+</div>
+
+<!-- INSTALL -->
+<div class="page" data-page="install" hidden>
+ <section class="phead band">
+  <div class="wrap">
+   <h1>Install CronDeck</h1>
+   <p class="lede">Build it from source in a few minutes. Ready-made .deb and AppImage packages are planned.</p>
+  </div>
+ </section>
+ <section class="band">
+  <div class="wrap two wide" style="margin-top:0">
+   <div class="req">
+    <div><h3>Runs on</h3><p>Linux with cron (or cronie) and/or systemd. It uses <code>crontab</code>, <code>systemctl</code>, <code>systemd-analyze</code> and <code>journalctl</code>.</p></div>
+    <div><h3>Optional</h3><p><code>notify-send</code> (libnotify) for failure notifications.</p></div>
+    <div><h3>To build</h3><p>Node.js 20 or newer, Rust stable, and the Tauri 2 system libraries.</p></div>
+    <div><h3>Safe to try</h3><p>Every change backs up your crontab first, and any backup can be restored from the Backups screen.</p></div>
+   </div>
+   <div>
+    <div class="numh" style="margin-top:0"><b>1</b><h3>Install the system libraries</h3></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="codebox"><button class="copy" type="button" data-copy="deps">Copy</button><pre id="deps"></pre></div>
+    <p class="note">Something missing? See the <a href="https://v2.tauri.app/start/prerequisites/">Tauri prerequisites</a>.</p>
+    <div class="numh"><b>2</b><h3>Build CronDeck</h3></div>
+    <div class="codebox"><button class="copy" type="button" data-copy="build">Copy</button><pre id="build">git clone https://github.com/Abhi12028/crondeck.git
+cd crondeck
+npm install
+npm run tauri build</pre></div>
+    <p class="note">The .deb, .rpm and AppImage end up in <code>src-tauri/target/release/bundle/</code>. To try it without installing, run <code>npm run tauri dev</code>.</p>
+    <div class="numh"><b>3</b><h3>Removing it</h3></div>
+    <p class="muted">Untrack your jobs, or restore a backup from before you tracked them. Then delete <code>~/.local/share/crondeck/</code> and <code>~/.local/bin/crondeck-run</code>.</p>
+   </div>
+  </div>
+ </section>
+</div>
+
+<!-- ABOUT -->
+<div class="page" data-page="about" hidden>
+ <section class="phead band">
+  <div class="wrap">
+   <h1>Why CronDeck exists</h1>
+   <p class="lede">Cron is reliable but hard to see into. Jobs live in several files, the schedule syntax is hard to read, and when a job fails you usually find out days later from a log that mixes every run together.</p>
+  </div>
+ </section>
+ <section class="band">
+  <div class="wrap two" style="margin-top:0">
+   <div>
+    <h2>Roadmap</h2>
+    <div class="road">
+     <div><span class="done">Done</span>See, edit, pause, track and back up your crontab</div>
+     <div><span>Planned</span>Edit system crontabs, using <code>pkexec</code> for root</div>
+     <div><span>Planned</span>A "Stop tracking" action</div>
+     <div><span>Planned</span>A tray icon showing failure counts</div>
+     <div><span>Planned</span>Packaged .deb releases</div>
+    </div>
+   </div>
+   <div>
+    <h2>Limitations today</h2>
+    <ul class="ticks">
+     <li><b>System crontabs are read-only.</b> <code>/etc/crontab</code>, <code>/etc/cron.d/*</code> and systemd timers can be viewed but not edited yet.</li>
+     <li><b>Cron history is limited.</b> For untracked cron jobs, only start times are known from the journal. Exit codes come from tracked jobs and systemd timers.</li>
+    </ul>
+    <h2 style="margin-top:40px">Get involved</h2>
+    <p class="muted" style="margin-top:12px">CronDeck is MIT licensed and built by Abhishek Sutar. Bug reports, ideas and pull requests are welcome.</p>
+    <div class="cta"><a class="btn line" href="https://github.com/Abhi12028/crondeck/issues">Open an issue</a><a class="btn line" href="https://github.com/Abhi12028/crondeck">Star on GitHub</a></div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<footer class="band" style="padding-block:32px">
+ <div class="wrap"><span>CronDeck · MIT license · © 2026 Abhishek Sutar</span><a href="#install">Install</a><a href="https://github.com/Abhi12028/crondeck">Source on GitHub</a><a href="https://github.com/Abhi12028/crondeck/issues">Report an issue</a></div>
+</footer>
+
+<script>
+{
+// ---- CronDeck's parser, ported from src/lib/cron.ts ----
+const MACROS={"@yearly":"0 0 1 1 *","@annually":"0 0 1 1 *","@monthly":"0 0 1 * *","@weekly":"0 0 * * 0","@daily":"0 0 * * *","@midnight":"0 0 * * *","@hourly":"0 * * * *"};
+const MON=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"],DOW=["sun","mon","tue","wed","thu","fri","sat"],DOWL=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function field(src,min,max,names,label){const set=new Set(),wk=label==="weekday";
+ const val=v=>{const i=names?names.indexOf(v.toLowerCase()):-1;if(i>=0)return i+min;if(!/^\d+$/.test(v))throw new Error(`"${v}" is not valid in the ${label} field`);return Number(v)};
+ for(const part of src.split(",")){const[range,stepS]=part.split("/");const step=stepS===undefined?1:Number(stepS);
+  if(!Number.isInteger(step)||step<1)throw new Error(`Step "${stepS}" in the ${label} field must be a positive number`);
+  let lo,hi;if(range==="*")[lo,hi]=[min,max];else if(range.includes("-"))[lo,hi]=range.split("-").map(val);else{lo=val(range);hi=stepS!==undefined?max:lo}
+  const top=wk?7:max;if(lo<min||hi>top||lo>hi)throw new Error(`${range} is outside the ${label} range ${min}–${max}`);
+  for(let v=lo;v<=hi;v+=step)set.add(wk&&v===7?0:v)}
+ return set}
+function parseCron(expr){const e=expr.trim();if(e==="@reboot")return{reboot:true};const f=(MACROS[e.toLowerCase()]??e).split(/\s+/);
+ if(f.length!==5)throw new Error(`Expected 5 fields (minute hour day month weekday), got ${f.length}`);
+ return{min:field(f[0],0,59,null,"minute"),hour:field(f[1],0,23,null,"hour"),dom:field(f[2],1,31,null,"day"),mon:field(f[3],1,12,MON,"month"),dow:field(f[4],0,6,DOW,"weekday"),domStar:f[2].startsWith("*"),dowStar:f[4].startsWith("*")}}
+function dayMatches(c,d){const a=c.dom.has(d.getDate()),b=c.dow.has(d.getDay());if(c.domStar&&c.dowStar)return true;if(c.domStar)return b;if(c.dowStar)return a;return a||b}
+function runsBetween(c,from,to,cap=2000){const out=[];if(c.reboot)return out;const t=new Date(from);t.setSeconds(0,0);t.setMinutes(t.getMinutes()+1);
+ for(let g=0;t<to&&out.length<cap&&g<200000;g++){
+  if(!c.mon.has(t.getMonth()+1)){t.setMonth(t.getMonth()+1,1);t.setHours(0,0,0,0);continue}
+  if(!dayMatches(c,t)){t.setDate(t.getDate()+1);t.setHours(0,0,0,0);continue}
+  if(!c.hour.has(t.getHours())){t.setHours(t.getHours()+1,0,0,0);continue}
+  if(!c.min.has(t.getMinutes())){t.setMinutes(t.getMinutes()+1,0,0);continue}
+  out.push(new Date(t));t.setMinutes(t.getMinutes()+1)}
+ return out}
+const nextRuns=(c,n,from=new Date())=>runsBetween(c,from,new Date(from.getTime()+5*366*864e5),n);
+const pad=n=>String(n).padStart(2,"0");
+function describe(expr){const e=expr.trim();if(e==="@reboot")return"Once, at every boot";
+ const[m,h,dom,mon,dow]=(MACROS[e.toLowerCase()]??e).split(/\s+/);const num=s=>/^\d+$/.test(s);
+ const at=num(m)&&num(h)?`at ${pad(h)}:${pad(m)}`:null;const day=x=>DOWL[Number(x)%7]??x;const days=s=>s.split(",").map(p=>p.split("-").map(day).join("–")).join(", ");
+ if(mon!=="*")return null;if(m==="*"&&h==="*"&&dom==="*"&&dow==="*")return"Every minute";
+ let mm=m.match(/^\*\/(\d+)$/);if(mm&&h==="*"&&dom==="*"&&dow==="*")return`Every ${mm[1]} minutes`;
+ mm=m.match(/^(\d+)-\d+\/(\d+)$/);if(mm&&h==="*"&&dom==="*"&&dow==="*")return`Every ${mm[2]} minutes from :${pad(mm[1])}`;
+ if(num(m)&&h==="*"&&dom==="*"&&dow==="*")return`Every hour at :${pad(m)}`;
+ const hr=h.match(/^(\d+)-(\d+)$/);if(num(m)&&hr&&dom==="*"&&dow==="*")return`Hourly at :${pad(m)}, ${pad(hr[1])}:00 to ${pad(hr[2])}:${pad(m)}`;
+ if(at&&dom==="*"&&dow==="*")return`Every day ${at}`;if(at&&dom==="*")return`${dow==="1-5"?"Weekdays":"Every "+days(dow)} ${at}`;
+ if(at&&num(dom)&&dow==="*")return`Day ${dom} of every month ${at}`;return null}
+function rel(d,now=Date.now()){const s=Math.round((+d-now)/1000),a=Math.abs(s);
+ const t=a<60?`${a}s`:a<3600?`${Math.round(a/60)} min`:a<86400?`${Math.floor(a/3600)}h ${Math.round((a%3600)/60)}m`:`${Math.round(a/86400)} days`;return s>=0?`in ${t}`:`${t} ago`}
+const fmt=d=>`${DOWL[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---- home dial ----
+const ringJobs=[{n:"Back up workspace",e:"0 2 * * *"},{n:"Restart dev database",e:"0 6 * * 1-5"},{n:"certbot.timer",e:"40 6,18 * * *"},{n:"Ping uptime monitor",e:"*/30 * * * *"},{n:"Sync photos",e:"*/15 * * * *",fails:2}];
+const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const today=c=>{const s=dayStart(),e=new Date(s.getTime()+864e5);return runsBetween(c,new Date(s.getTime()-6e4),e,1500)};
+for(const j of ringJobs)j.c=parseCron(j.e);
+const svg=document.getElementById("dial"),input=document.getElementById("expr");
+let userRuns=[],userOk=true;
+function draw(){const W=svg.clientWidth||500,S=W,cx=S/2,cy=S/2,R=S*.47,now=new Date(),nowH=now.getHours()+now.getMinutes()/60;
+ const ang=h=>h/24*2*Math.PI-Math.PI/2,P=(h,r)=>[cx+r*Math.cos(ang(h)),cy+r*Math.sin(ang(h))];
+ const small=S<420,fs=small?11:13;
+ let o=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#20252c"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#ffffff14"/>`;
+ // night shading 20:00-06:00
+ const arc=(h1,h2,r)=>{const[a,b]=P(h1,r),[c,d]=P(h2,r),large=((h2-h1+24)%24)>12?1:0;return`M${cx} ${cy}L${a} ${b}A${r} ${r} 0 ${large} 1 ${c} ${d}Z`};
+ o+=`<path d="${arc(20,6,R)}" fill="#161a20"/>`;
+ // hour ticks + labels
+ for(let h=0;h<24;h++){const[a,b]=P(h,R),[c,d]=P(h,R-(h%3?5:10));o+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#ffffff33" stroke-width="${h%6?1:2}"/>`;
+  if(h%(small?6:3)===0){const[x,y]=P(h,R-24);o+=`<text x="${x}" y="${y}" fill="#a3abb6" font-size="${fs}" text-anchor="middle" dominant-baseline="central">${pad(h)}:00</text>`}}
+ // rings
+ const r0=R*.3,r1=R*.74,n=ringJobs.length,gap=(r1-r0)/(n-1);
+ const lastPast=j=>today(j.c).filter(d=>d<=now);
+ ringJobs.forEach((j,i)=>{const r=r0+i*gap;o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ffffff10" stroke-width="${gap*.62}"/>`;
+  const runs=today(j.c),past=runs.filter(d=>d<=now),failSet=new Set(j.fails?[past.length-2,past.length-14].filter(k=>k>=0):[]);
+  runs.forEach((d,k)=>{const h=d.getHours()+d.getMinutes()/60,f=failSet.has(k),fut=d>now;const[a,b]=P(h,r-gap*.26),[c,e]=P(h,r+gap*.26);
+   o+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${e}" stroke="${f?"#ef5b51":fut?"#6c747f":"#3ebb70"}" stroke-width="${f?4:2.2}" stroke-linecap="round"/>`});
+});
+ // user ring
+ const ru=R*.86;o+=`<circle cx="${cx}" cy="${cy}" r="${ru}" fill="none" stroke="${userOk?"#f07b4026":"#ef5b5133"}" stroke-width="${R*.07}"/>`;
+ if(userRuns.length>300){o+=`<circle class="pulse" cx="${cx}" cy="${cy}" r="${ru}" fill="none" stroke="#f07b40" stroke-width="${R*.05}"/>`}
+ else{o+=`<g class="pulse">`+userRuns.map(d=>{const h=d.getHours()+d.getMinutes()/60,[a,b]=P(h,ru-R*.035),[c,e]=P(h,ru+R*.035);return`<line x1="${a}" y1="${b}" x2="${c}" y2="${e}" stroke="#f07b40" stroke-width="3.5" stroke-linecap="round"/>`}).join("")+`</g>`}
+ // hand
+ const[hx,hy]=P(nowH,ru+R*.06);o+=`<line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#f07b40" stroke-width="${small?4:6}" stroke-linecap="round"/>`;
+ o+=`<circle cx="${cx}" cy="${cy}" r="${R*.21}" fill="#1a1e24" stroke="#ffffff1c"/><circle cx="${cx}" cy="${cy}" r="5" fill="#f07b40"/>`;
+ o+=`<text x="${cx}" y="${cy-R*.07}" fill="#eceff3" font-size="${small?20:Math.round(R*.11)}" font-weight="800" text-anchor="middle" dominant-baseline="central">${pad(now.getHours())}:${pad(now.getMinutes())}</text>`;
+ o+=`<text x="${cx}" y="${cy+R*.08}" fill="#a3abb6" font-size="${fs}" text-anchor="middle" dominant-baseline="central">today</text>`;
+ svg.innerHTML=o}
+const dialRO=new ResizeObserver(draw);dialRO.observe(svg);setInterval(draw,30000);
+
+const says=document.getElementById("says"),count=document.getElementById("count"),next=document.getElementById("next");
+const presets=["*/15 * * * *","30 2 * * 1-5","0 9 1 * *","0 */4 * * *","@daily"];
+const chips=document.getElementById("chips");
+chips.innerHTML=presets.map(p=>`<button type="button" data-e="${p}">${p}</button>`).join("");
+chips.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;input.value=b.dataset.e;update()});
+function update(){const v=input.value;for(const b of chips.children)b.setAttribute("aria-pressed",String(b.dataset.e===v.trim()));
+ try{const c=parseCron(v);userOk=true;input.classList.remove("bad");says.classList.remove("bad");
+  if(c.reboot){says.textContent="Once, at every boot";count.textContent="Not on the clock: it runs when the machine starts.";next.innerHTML="";userRuns=[];draw();return}
+  says.textContent=describe(v)??"A custom schedule";userRuns=today(c);
+  const left=userRuns.filter(d=>d>new Date()).length;count.textContent=userRuns.length?`${userRuns.length} run${userRuns.length==1?"":"s"} today, ${left} still to come.`:"No runs today.";
+  next.innerHTML=nextRuns(c,4).map(d=>`<li><span>${fmt(d)}</span><span>${rel(d)}</span></li>`).join("")}
+ catch(err){userOk=false;userRuns=[];input.classList.add("bad");says.classList.add("bad");says.textContent=err.message;count.textContent="";next.innerHTML=""}
+ draw()}
+input.addEventListener("input",update);update();
+
+// ---- shared bits ----
+let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+const durs=Array.from({length:30},(_,i)=>({h:35+rnd()*45,f:i==11||i==27}));
+const stripHTML=durs.map(d=>`<i class="${d.f?"f":""}" style="height:${d.f?96:d.h}%"></i>`).join("");
+document.querySelectorAll(".stripT").forEach(e=>e.innerHTML=stripHTML);
+const jobs=[["Back up workspace","Every day at 02:00","in 13 h","ok",1],["Sync photos","Every 15 minutes","in 3 min","fail",1],["Ping uptime monitor","Every 30 minutes","in 18 min","ok"],["certbot.timer","Twice a day","in 4 h","ok",0,1],["Clean old downloads","Every Sun at 03:30","in 4 days","ok"],["logrotate.timer","Daily at midnight","in 11 h","ok",0,1],["Weekly report email","Every Mon at 08:00","paused","paused"],["Restart dev database","Weekdays at 06:00","in 17 h","ok"]];
+const rowsHTML=jobs.map((j,i)=>`<div class="row${i==1?" sel":""}"><span class="dot ${j[3]}"></span><span class="nm">${j[0]}${j[4]?'<span class="tag">tracked</span>':""}${j[5]?'<span class="tag">systemd</span>':""}</span><span class="sc">${j[1]}</span><span class="nx">${j[2]}</span></div>`).join("");
+document.querySelectorAll(".rowsT").forEach(e=>e.innerHTML=rowsHTML);
+const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const weekHTML=days.map((d,i)=>`<span>${d}</span>`+Array.from({length:24},(_,h)=>`<i class="${i<5&&(h==2||h==14)?"on":""}"></i>`).join("")).join("");
+document.querySelectorAll(".weekT").forEach(e=>e.innerHTML=weekHTML);
+const log=[["1","09:15:02","INFO","sending incremental file list"],["2","09:15:02","INFO","Pictures/2026/11/IMG_4471.jpg"],["3","09:15:31","WARN","connection is slow, retrying"],["4","09:15:44","ERROR","rsync: connection unexpectedly closed (code 12)"],["5","09:15:44","ERROR","rsync error: error in rsync protocol data stream"],["6","09:15:44","INFO","exit code 12 after 42 s"]];
+document.getElementById("log").innerHTML=log.map(l=>`<div class="${l[2]=="ERROR"?"e":l[2]=="WARN"?"w":""}"><span class="n">${l[0]}</span><span>${l[1]}</span><span class="lv">${l[2]}</span><span>${l[3].replace("connection","<mark>connection</mark>")}</span></div>`).join("");
+
+// ---- install tabs ----
+const distros={"Debian / Ubuntu":`sudo apt update
+sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file \\
+  libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev`,
+"Fedora":`sudo dnf check-update
+sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget file \\
+  libappindicator-gtk3-devel librsvg2-devel libxdo-devel
+sudo dnf group install "c-development"`,
+"Arch":`sudo pacman -Syu
+sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file openssl \\
+  appmenu-gtk-module libappindicator-gtk3 librsvg xdotool`};
+const tabs=document.getElementById("tabs"),deps=document.getElementById("deps");
+tabs.innerHTML=Object.keys(distros).map((k,i)=>`<button type="button" role="tab" id="tab-${i}" aria-selected="${i==0}">${k}</button>`).join("");
+const pick=k=>{deps.textContent=distros[k]+"\n\n# Rust (and Node.js 20 or newer from nodejs.org or your package manager)\ncurl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh";for(const b of tabs.children)b.setAttribute("aria-selected",String(b.textContent===k))};
+tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(b.textContent)});pick("Debian / Ubuntu");
+document.addEventListener("click",async e=>{const b=e.target.closest(".copy");if(!b)return;try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent="Copied"}catch(err){b.textContent="Select and copy"}setTimeout(()=>b.textContent="Copy",1800)});
+
+// ---- showcase ----
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// marquee
+const srcs=["crontab -l","/etc/crontab","/etc/cron.d/*","systemctl list-timers","systemctl --user","journalctl -t CRON","systemd-analyze calendar","~/.local/share/crondeck","notify-send"];
+const one=srcs.map(x=>`<span>${x}</span>`).join("");
+document.getElementById("marq").innerHTML=reduce?one:one+one;
+// cron -> English cycler
+const pairs=[["30 2 * * 1-5"],["*/15 * * * *"],["0 9 1 * *"],["0 * * * *"],["@daily"],["0 22 * * 5"]].map(([e])=>[e,describe(e)]);
+const trBox=document.querySelector(".sx-tr"),trC=document.getElementById("trC"),trE=document.getElementById("trE");let pi=0;
+if(!reduce)setInterval(()=>{if(document.hidden)return;trBox.classList.add("swap");setTimeout(()=>{pi=(pi+1)%pairs.length;trC.textContent=pairs[pi][0];trE.textContent=pairs[pi][1];trBox.classList.remove("swap")},350)},2600);
+// mini 24h timeline
+{const m=document.getElementById("mini24"),now=new Date(),nh=now.getHours()+now.getMinutes()/60;
+ const rows=ringJobs.slice().reverse().map(j=>{const runs=today(j.c),past=runs.filter(d=>d<=now),fs=new Set(j.fails?[past.length-2,past.length-14].filter(k=>k>=0):[]);
+  return`<div class="ln"><span>${esc(j.n)}</span><div class="tr">${runs.map((d,k)=>{const h=d.getHours()+d.getMinutes()/60;return`<i class="${fs.has(k)?"f":d>now?"p":""}" style="left:${(h/24*100).toFixed(2)}%"></i>`}).join("")}</div></div>`}).join("");
+ m.innerHTML=rows+`<div class="hrs"><span></span><div>${[0,3,6,9,12,15,18,21,24].map(h=>`<span>${pad(h%24===0&&h?24:h)}:00</span>`).join("")}</div></div>`;
+ const nl=document.createElement("div");nl.className="nowl";m.appendChild(nl);
+ const placeNow=()=>{const tr=m.querySelector(".tr");if(!tr)return;const a=m.getBoundingClientRect(),b=tr.getBoundingClientRect();nl.style.left=(b.left-a.left+b.width*nh/24)+"px"};
+ const miniRO=new ResizeObserver(placeNow);miniRO.observe(m)}
+// tilt the hero window flat as it scrolls into view
+const tilt=document.getElementById("tilt");
+function doTilt(){if(reduce||tilt.offsetParent===null)return;const r=tilt.getBoundingClientRect(),vh=innerHeight,p=Math.min(1,Math.max(0,(vh-r.top)/(vh*.75)));
+ tilt.style.transform=`perspective(1600px) rotateX(${(1-p)*22}deg) scale(${.92+.08*p})`}
+let ticking=false;addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{doTilt();ticking=false})}},{passive:true});
+addEventListener("resize",doTilt);
+// reveal on scroll
+const rvs=[...document.querySelectorAll(".rv")];
+if("IntersectionObserver" in window&&!reduce){document.documentElement.classList.add("js");
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+ rvs.forEach(el=>io.observe(el))}
+else rvs.forEach(el=>el.classList.add("in"));
+// bento spotlight follows the pointer
+document.querySelectorAll(".bx").forEach(b=>b.addEventListener("pointermove",e=>{const r=b.getBoundingClientRect();b.style.setProperty("--mx",(e.clientX-r.left)+"px");b.style.setProperty("--my",(e.clientY-r.top)+"px")}));
+
+// ---- router ----
+const pages=[...document.querySelectorAll(".page")],names=pages.map(p=>p.dataset.page);
+function route(){const h=location.hash.slice(1),name=names.includes(h)?h:"home";
+ pages.forEach(p=>p.hidden=p.dataset.page!==name);
+ document.querySelectorAll(".links a").forEach(a=>a.getAttribute("href")==="#"+name?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ document.title=name==="home"?"CronDeck for Linux":"CronDeck · "+document.querySelector(`.links a[href="#${name}"]`).textContent;
+ window.scrollTo(0,0);if(name==="home"){draw();doTilt()}}
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>
