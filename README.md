@@ -193,4 +193,4 @@ To remove CronDeck completely:
 
 ## License
 
-Not yet licensed. All rights reserved until a license is added.
+[MIT](LICENSE) © 2026 Abhishek Sutar
