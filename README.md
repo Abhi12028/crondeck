@@ -119,7 +119,7 @@ To build:
 ## Getting started
 
 ```bash
-git clone git@github.com:Abhi12028/crondeck.git
+git clone git@github.com:byabhisutar/crondeck.git
 cd crondeck
 npm install
 npm run tauri dev      # run the app with hot reload
