@@ -2,7 +2,7 @@
 name = "crondeck"
 version = "0.1.0"
 description = "See every cron job and systemd timer on this machine"
-authors = ["you"]
+authors = ["Abhishek Sutar"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

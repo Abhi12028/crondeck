@@ -25,13 +25,22 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": [
+      "deb",
+      "appimage"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "publisher": "Abhishek Sutar",
+    "homepage": "https://crondeck.vercel.app",
+    "license": "MIT",
+    "category": "Utility",
+    "shortDescription": "See every cron job and systemd timer on your machine",
+    "longDescription": "CronDeck shows every cron job and systemd timer on your Linux machine in one window: plain-English schedules, run history with exit codes and output, failure notifications and crontab backups."
   }
 }
