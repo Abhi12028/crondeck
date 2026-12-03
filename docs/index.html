@@ -390,6 +390,118 @@ footer{background:#0b0d10;border-top:1px solid #ffffff10}
 @media(max-width:760px){.ab-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.ab-rules{grid-template-columns:minmax(0,1fr)}.ab-maker{grid-template-columns:minmax(0,1fr);justify-items:start}.ab-switch button{padding:0 14px;font-size:14px}.ab-job{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.ab-panel,.ab-switch i,.ab-prog i{transition:none}.ab-panel[aria-hidden="false"] .ab-job{animation:none}.rv:not(.in) .ab-prog i{transform:none}}
+/* ---- features / how it works / install ---- */
+.pg-stage{position:relative;width:100%}
+.pg-stage .win{position:relative;text-align:left}
+.pg-stage .sx-glow{top:14%}
+.pg-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pg-cards .bx{grid-template-rows:auto auto 1fr;align-content:start}
+.pg-cta{text-align:center;background:radial-gradient(50% 80% at 50% 100%,#f07b401f,transparent 70%),#0b0d10;border-top:1px solid #ffffff10}
+.pg-cta .wrap{display:grid;justify-items:center;gap:22px}
+.pg-cta h2{font-size:clamp(30px,4.4vw,52px);letter-spacing:-.035em}
+.pg-cta .codebox{width:100%;max-width:620px;text-align:left}
+.pg-cta .cta{justify-content:center;margin-top:0}
+#oneLine::before,#ctaF::before,#ctaH::before{content:"$ ";color:#f07b40;font-weight:700}
+/* tab sets */
+.fx{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:clamp(20px,4vw,48px);align-items:start}
+.fx-list{display:grid;gap:10px}
+.fx-list button,.in-tabs button{position:relative;display:grid;gap:4px;text-align:left;padding:16px 18px 16px 22px;border-radius:14px;border:1px solid #ffffff14;background:#14171c;color:var(--ink);font:inherit;cursor:pointer;overflow:hidden;transition:border-color .25s,background .25s,transform .25s}
+.fx-list button::before,.in-tabs button::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:#f07b40;transform:scaleY(0);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.fx-list button:hover,.in-tabs button:hover{border-color:#ffffff2c;transform:translateX(2px)}
+.fx-list button[aria-selected="true"],.in-tabs button[aria-selected="true"]{border-color:#f07b4077;background:linear-gradient(90deg,#f07b4014,#171a20 60%)}
+.fx-list button[aria-selected="true"]::before,.in-tabs button[aria-selected="true"]::before{transform:none}
+.fx-list button:focus-visible,.in-tabs button:focus-visible{outline:2px solid #f07b40;outline-offset:2px}
+.fx-list b,.in-tabs b{font-size:17px}
+.fx-list span,.in-tabs small{color:var(--muted);font-size:14.5px}
+.fx-panels{position:relative;padding:clamp(18px,3vw,28px);border-radius:20px;background:radial-gradient(80% 60% at 70% 0%,#f07b4012,transparent 70%),linear-gradient(180deg,#171a20,#111318);border:1px solid #ffffff14;min-height:420px}
+.fx-panel,.in-panel{animation:pgIn .45s cubic-bezier(.2,.8,.2,1)}
+.fx-panel[hidden],.in-panel[hidden]{display:none}
+.fx-panel .ticks{margin-top:22px}
+@keyframes pgIn{from{opacity:0;transform:translateY(10px)}}
+.fx-desk{display:grid;gap:12px;padding:clamp(18px,4vw,40px);border-radius:14px;background:linear-gradient(135deg,#1d2430,#12151a);border:1px solid #ffffff10;min-height:200px;align-content:start;justify-items:end}
+.fx-desk .toast{width:min(100%,400px)}
+.fx-panel:not([hidden]) .fx-desk .toast{animation:pgToast .6s .15s cubic-bezier(.2,.8,.2,1) both}
+.fx-panel:not([hidden]) .fx-desk .fx-t2{animation-delay:.35s;opacity:.75}
+@keyframes pgToast{from{opacity:0;transform:translateX(40px)}}
+/* how it works */
+.hw-line{width:100%;max-width:980px;margin-top:30px;text-align:left}
+.hw-diff{border-radius:14px;background:#08090b;border:1px solid #ffffff18;overflow:hidden;font-family:var(--mono);font-size:13px;box-shadow:0 30px 80px #000a}
+.hw-diff div{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:start}
+.hw-diff i{font-style:normal;text-align:center;padding:9px 0;font-weight:700}
+.hw-diff code{padding:9px 14px 9px 0;white-space:pre-wrap;overflow-wrap:anywhere;background:none;border:0;color:inherit;font-size:inherit}
+.hw-diff .m{background:#ef5b5114;color:#f3a29c}.hw-diff .m i{color:#ef5b51}
+.hw-diff .p{background:#3ebb7012;color:#9fe0b8}.hw-diff .p i{color:#3ebb70}
+.hw-diff .c{color:#7d8692}
+.hw{display:grid;gap:22px}
+.hw-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;justify-content:center}
+.hw-ctl .btn[disabled]{opacity:.6;cursor:progress}
+.hw-fail{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;color:var(--muted)}
+.hw-fail input{appearance:none;width:44px;height:26px;border-radius:99px;background:#ffffff1a;border:1px solid #ffffff22;position:relative;cursor:pointer;transition:background .25s;margin:0}
+.hw-fail input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#c9cfd6;transition:transform .25s,background .25s}
+.hw-fail input:checked{background:#ef5b5155;border-color:#ef5b51}
+.hw-fail input:checked::after{transform:translateX(18px);background:#ef5b51}
+.hw-fail input:focus-visible{outline:2px solid #f07b40;outline-offset:2px}
+.hw-fail input:checked+span{color:#ef5b51}
+.hw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.hw-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:hw}
+.hw-steps li{counter-increment:hw;display:grid;grid-template-columns:36px minmax(0,1fr);gap:2px 14px;padding:12px 14px;border-radius:12px;border:1px solid #ffffff10;background:#14171c;transition:border-color .3s,background .3s,opacity .3s}
+.hw-steps li::before{content:counter(hw);grid-row:span 2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#ffffff10;color:var(--muted);transition:background .3s,color .3s,box-shadow .3s}
+.hw-steps b{font-size:16px}
+.hw-steps span{color:var(--muted);font-size:14.5px}
+.hw-steps li.on{border-color:#f07b40;background:#f07b4012}
+.hw-steps li.on::before{background:#f07b40;color:#1a1e24;box-shadow:0 0 0 5px #f07b4026}
+.hw-steps li.ok::before{content:"\2713";background:#3ebb70;color:#0b0d10}
+.hw-steps li.bad::before{content:"!";background:#ef5b51;color:#0b0d10}
+.hw-steps li.skip{opacity:.45}
+.hw-out{display:grid;gap:12px;position:sticky;top:90px}
+.hw-out pre{min-height:300px;white-space:pre-wrap;overflow-wrap:anywhere}
+.hw-dim{color:#6c747f}
+.hw-k{color:#f07b40}.hw-g{color:#3ebb70}.hw-r{color:#ef5b51}
+.hw-toast{animation:pgToast .5s cubic-bezier(.2,.8,.2,1)}
+.hw-tree{margin-top:20px;padding:14px 16px;border-radius:14px;background:#0f1216;border:1px solid #ffffff14;font-family:var(--mono);font-size:14px}
+.hw-tree details{padding-left:18px;position:relative}
+.hw-tree>details{padding-left:0}
+.hw-tree summary{cursor:pointer;padding:5px 8px;border-radius:7px;color:#eceff3;list-style:none;display:flex;align-items:center;gap:8px}
+.hw-tree summary::-webkit-details-marker{display:none}
+.hw-tree summary::before{content:"\25B8";color:#f07b40;transition:transform .2s;display:inline-block}
+.hw-tree details[open]>summary::before{transform:rotate(90deg)}
+.hw-tree summary:hover{background:#ffffff0a}
+.hw-tree summary:focus-visible{outline:2px solid #f07b40}
+.hw-tree .f{display:grid;gap:1px;margin:2px 0 6px 26px;padding:6px 10px;border-left:2px solid #ffffff14}
+.hw-tree .f code{background:none;border:0;padding:0;color:#c9cfd6;overflow-wrap:anywhere}
+.hw-tree .f small{font-family:var(--font,inherit);color:#7d8692;font-size:13px}
+.hw-reads{display:grid;gap:10px;margin-top:20px}
+.hw-reads div{display:block;padding:14px 16px;border-radius:12px;background:#14171c;border:1px solid #ffffff14;transition:border-color .2s}
+.hw-reads div:hover{border-color:#f07b4066}
+.hw-reads span{display:block;margin-top:4px;color:var(--muted);font-size:14.5px}
+/* install */
+.in-one{width:100%;max-width:720px;margin-top:28px;text-align:left;display:grid;gap:14px}
+.in-one .codebox pre{font-size:15.5px}
+.in-what{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.in-what div{display:grid;gap:4px;padding:14px 16px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff14}
+.in-what b{color:var(--heroink)}
+.in-what span{color:var(--heromuted);font-size:14.5px}
+.in-one .note{text-align:center;color:var(--heromuted)}
+.in-box{display:grid;gap:18px}
+.in-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.in-panel{padding:clamp(18px,3vw,30px);border-radius:20px;background:linear-gradient(180deg,#171a20,#111318);border:1px solid #ffffff14}
+.in-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.in-row code{overflow-wrap:anywhere}
+.in-more{margin-top:18px;border-radius:12px;border:1px solid #ffffff14;background:#14171c}
+.in-more summary{cursor:pointer;padding:12px 16px;font-weight:600}
+.in-more summary:focus-visible{outline:2px solid #f07b40}
+.in-more p{margin:0;padding:0 16px;color:var(--muted)}
+.in-more pre{margin:10px 16px 16px}
+.in-first{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;position:relative}
+.in-first li{position:relative;padding:24px 22px;border-radius:18px;background:linear-gradient(180deg,#171a20,#111318);border:1px solid #ffffff14}
+.in-first li b{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#f07b40;color:#1a1e24;font-size:19px;font-weight:800;box-shadow:0 8px 24px #f07b4044}
+.in-first h3{margin-top:16px;font-size:20px}
+.in-first p{margin-top:8px;color:var(--muted);font-size:15.5px}
+.in-first li:not(:last-child)::after{content:"\2192";position:absolute;right:-14px;top:34px;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#0b0d10;border:1px solid #ffffff22;color:#f07b40;font-size:14px}
+@media(max-width:900px){.fx,.hw-grid{grid-template-columns:minmax(0,1fr)}.fx-list{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hw-out{position:static}.fx-panels{min-height:0}}
+@media(max-width:700px){.in-tabs,.in-first,.in-what{grid-template-columns:minmax(0,1fr)}.in-first li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-14px;transform:translateX(-50%) rotate(90deg)}}
+@media(max-width:560px){.fx-list,.pg-cards{grid-template-columns:minmax(0,1fr)}.fx-list span{display:none}}
+@media(prefers-reduced-motion:reduce){.fx-panel,.in-panel,.hw-toast,.fx-panel:not([hidden]) .fx-desk .toast{animation:none}.fx-list button,.in-tabs button,.hw-steps li{transition:none}}
 </style>
 </head>
 <body>
@@ -462,7 +574,7 @@ footer{background:#0b0d10;border-top:1px solid #ffffff10}
      <h3>No cron syntax needed</h3><p>A four-step builder with buttons for days and times.</p>
     </article>
     <article class="bx rv">
-     <div class="bx-vis"><div class="toast"><div class="ti" aria-hidden="true"></div><div><b>Sync photos failed</b><span>exit 12 · rsync: connection closed</span></div><small>now</small></div></div>
+     <div class="bx-vis"><div class="toast"><div class="ti" aria-hidden="true"></div><div><b>sync-photos failed (exit 12)</b><span>rsync: connection unexpectedly closed (code 12)</span></div><small>now</small></div></div>
      <h3>Know when it breaks</h3><p>A desktop notification the moment a run fails.</p>
     </article>
     <article class="bx rv">
@@ -520,88 +632,111 @@ footer{background:#0b0d10;border-top:1px solid #ffffff10}
   <div class="wrap">
    <h1>Everything cron, in one window.</h1>
    <p class="lede">CronDeck reads what is already on your system. Nothing changes until you edit a job.</p>
-   <div class="win" role="img" aria-label="The CronDeck window: a list of jobs, and the run history of a failing job">
-    <div class="titlebar">CronDeck<div class="tl"><i></i><i></i><i></i></div></div>
-    <div class="panes">
-     <div class="list"><div class="lhead"><b>8 jobs</b>· 1 failing · 1 paused</div><div class="rowsT"></div></div>
-     <div class="detail">
-      <div class="dtitle"><h4>Sync photos</h4><span class="pill fail">Failed</span><span class="tag">tracked</span></div>
-      <div class="cronl">*/15 * * * * rsync -a ~/Pictures/ nas:/photos/</div>
-      <div class="stats"><div><b>93%</b><small>succeeded</small></div><div><b>41 s</b><small>average run</small></div><div><b>12 min</b><small>since last failure</small></div></div>
-      <div><div class="strip stripT" aria-hidden="true"></div><small class="cap">Last 30 runs. Height is duration, red is a failure.</small></div>
-      <div class="errc"><span class="msg">rsync: connection unexpectedly closed (code 12)</span><small>Same error in 2 of the last 30 runs · <u>Go to error</u></small></div>
+   <div class="pg-stage">
+    <div class="sx-glow" aria-hidden="true"></div>
+    <div class="win" role="img" aria-label="The CronDeck window: a list of jobs, and the run history of a failing job">
+     <div class="titlebar">CronDeck<div class="tl"><i></i><i></i><i></i></div></div>
+     <div class="panes">
+      <div class="list"><div class="lhead"><b>8 jobs</b>· 1 failing · 1 paused</div><div class="rowsT"></div></div>
+      <div class="detail">
+       <div class="dtitle"><h4>Sync photos</h4><span class="pill fail">Failed</span><span class="tag">tracked</span></div>
+       <div class="cronl">*/15 * * * * rsync -a ~/Pictures/ nas:/photos/</div>
+       <div class="stats"><div><b>93%</b><small>succeeded</small></div><div><b>41 s</b><small>average run</small></div><div><b>12 min</b><small>since last failure</small></div></div>
+       <div><div class="strip stripT" aria-hidden="true"></div><small class="cap">Last 30 runs. Height is duration, red is a failure.</small></div>
+       <div class="errc"><span class="msg">rsync: connection unexpectedly closed (code 12)</span><small>Same error in 2 of the last 30 runs · <u>Go to error</u></small></div>
+      </div>
+     </div>
+    </div>
+    <p class="cap" style="color:var(--heromuted);margin-top:10px;text-align:right">Illustration of the app with sample jobs.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="band">
+  <div class="wrap">
+   <div class="sx-head rv"><h2>Pick a feature. See it work.</h2><p>Four things cron never told you, now one click away.</p></div>
+   <div class="fx rv tabset">
+    <div class="fx-list" role="tablist" aria-label="Features">
+     <button type="button" role="tab" aria-selected="true" aria-controls="fx-see" id="fx-see-t"><b>See every job</b><span>Crontabs and systemd timers, translated into plain English.</span></button>
+     <button type="button" role="tab" aria-selected="false" aria-controls="fx-build" id="fx-build-t" tabindex="-1"><b>Create without cron</b><span>A four-step builder with buttons for days and times.</span></button>
+     <button type="button" role="tab" aria-selected="false" aria-controls="fx-why" id="fx-why-t" tabindex="-1"><b>Find out why it failed</b><span>Every run kept, the failing line found for you.</span></button>
+     <button type="button" role="tab" aria-selected="false" aria-controls="fx-tell" id="fx-tell-t" tabindex="-1"><b>Know when it breaks</b><span>A desktop notification the moment a run fails.</span></button>
+    </div>
+    <div class="fx-panels">
+     <div class="fx-panel" role="tabpanel" id="fx-see" aria-labelledby="fx-see-t">
+      <div class="card plain" aria-label="Cron expressions with their plain-English meaning">
+       <div><code>30 2 * * 1-5</code><span>Weekdays at 02:30</span></div>
+       <div><code>*/15 * * * *</code><span>Every 15 minutes</span></div>
+       <div><code>0 9 1 * *</code><span>Day 1 of every month at 09:00</span></div>
+       <div><code>certbot.timer</code><span>Twice a day, at a random minute</span></div>
+      </div>
+      <ul class="ticks">
+       <li>Your crontab, <code>/etc/crontab</code> and <code>/etc/cron.d/*</code></li>
+       <li>systemd timers, both system and <code>--user</code></li>
+       <li>The last result, from <code>systemctl show</code> and the journal</li>
+       <li>A job's own log file, found from its <code>&gt;&gt; file.log</code></li>
+      </ul>
+     </div>
+     <div class="fx-panel" role="tabpanel" id="fx-build" aria-labelledby="fx-build-t" hidden>
+      <div class="card">
+       <div class="steps"><b>What</b><b class="on">When</b><b>Output</b><b>Review</b></div>
+       <div class="week weekT"></div>
+       <p class="sent">Runs <b>at 02:00 and 14:00, Monday to Friday</b>. Next: tomorrow at 02:00.</p>
+      </div>
+      <ul class="ticks">
+       <li>Templates: run a script, back up a folder, clean up old files, call a URL</li>
+       <li>A 7-day grid shows exactly when the job will fire</li>
+       <li>A warning when many jobs already start in the same minute</li>
+       <li>Paths with spaces are quoted and <code>%</code> signs escaped for you</li>
+      </ul>
+     </div>
+     <div class="fx-panel" role="tabpanel" id="fx-why" aria-labelledby="fx-why-t" hidden>
+      <div class="card">
+       <div class="loghead"><span class="on">All lines</span><span>Problems 2</span><span>Wrap</span><span>Copy</span></div>
+       <div class="log" id="log"></div>
+      </div>
+      <ul class="ticks">
+       <li>Output, exit code and duration for every run of a tracked job</li>
+       <li>An error card with Go to error, and how often the same error happened</li>
+       <li>Search with highlighting, and a Problems filter</li>
+       <li>Timestamp and level columns, and folded Python tracebacks</li>
+      </ul>
+     </div>
+     <div class="fx-panel" role="tabpanel" id="fx-tell" aria-labelledby="fx-tell-t" hidden>
+      <div class="fx-desk">
+       <div class="toast"><div class="ti" aria-hidden="true"></div><div><b>sync-photos failed (exit 12)</b><span>rsync: connection unexpectedly closed (code 12)</span></div><small>now</small></div>
+       <div class="toast fx-t2"><div class="ti" aria-hidden="true"></div><div><b>back-up-workspace failed (exit 23)</b><span>rsync error: some files/attrs were not transferred (code 23)</span></div><small>2 h ago</small></div>
+      </div>
+      <ul class="ticks">
+       <li>Turn it on per job, in the builder or when you track a job</li>
+       <li>Sent with <code>notify-send</code>, so it works on any desktop</li>
+       <li>Only failures notify. Successful runs stay quiet</li>
+      </ul>
      </div>
     </div>
    </div>
-   <p class="cap" style="color:var(--heromuted);margin-top:10px;text-align:right">Illustration of the app with sample jobs.</p>
   </div>
  </section>
- <section class="band">
-  <div class="wrap">
-   <div class="feat">
-    <div>
-     <h2>See every job, from every source.</h2>
-     <p>Jobs live in several files and two different systems. CronDeck lists them all and translates each schedule.</p>
-     <ul class="ticks">
-      <li>Your crontab, <code>/etc/crontab</code> and <code>/etc/cron.d/*</code></li>
-      <li>systemd timers, both system and <code>--user</code></li>
-      <li>The last result, from <code>systemctl show</code> and the journal</li>
-      <li>A job's own log file, found from its <code>&gt;&gt; file.log</code> and shown</li>
-     </ul>
-    </div>
-    <div class="card plain" aria-label="Cron expressions with their plain-English meaning">
-     <div><code>30 2 * * 1-5</code><span>Weekdays at 02:30</span></div>
-     <div><code>*/15 * * * *</code><span>Every 15 minutes</span></div>
-     <div><code>0 9 1 * *</code><span>Day 1 of every month at 09:00</span></div>
-     <div><code>certbot.timer</code><span>Twice a day, at a random minute</span></div>
-    </div>
-   </div>
-   <div class="feat flip">
-    <div>
-     <h2>Create a job without learning cron.</h2>
-     <p>Four steps: What, When, Output, Review. Start from a template or write your own command.</p>
-     <ul class="ticks">
-      <li>Templates: run a script, back up a folder with rsync, clean up old files, call a URL</li>
-      <li>A 7-day grid shows exactly when the job will fire</li>
-      <li>A warning when many jobs already start in the same minute</li>
-      <li>Paths with spaces are quoted and <code>%</code> signs escaped for you</li>
-     </ul>
-    </div>
-    <div class="card">
-     <div class="steps"><b>What</b><b class="on">When</b><b>Output</b><b>Review</b></div>
-     <div class="week weekT"></div>
-     <p class="sent">Runs <b>at 02:00 and 14:00, Monday to Friday</b>. Next: tomorrow at 02:00.</p>
-    </div>
-   </div>
-   <div class="feat">
-    <div>
-     <h2>Find out why it failed.</h2>
-     <p>Tracked jobs keep every run separately, with its output, exit code and duration.</p>
-     <ul class="ticks">
-      <li>An error card with Go to error, and how often the same error happened</li>
-      <li>Search with highlighting, and a Problems filter</li>
-      <li>Timestamp and level columns, and folded Python tracebacks</li>
-      <li>A desktop notification when a run fails</li>
-     </ul>
-    </div>
-    <div class="card">
-     <div class="loghead"><span class="on">All lines</span><span>Problems 2</span><span>Wrap</span><span>Copy</span></div>
-     <div class="log" id="log"></div>
-    </div>
-   </div>
-  </div>
- </section>
+
  <section class="band alt">
   <div class="wrap">
-   <h2>Manage your crontab safely.</h2>
-   <div class="grid4">
-    <div class="tile"><h3>Edit</h3><p>Change a schedule or command, with presets and a live preview of what it means.</p></div>
-    <div class="tile"><h3>Pause and resume</h3><p>The line is commented out with a <code>#crondeck:paused</code> marker, not deleted.</p></div>
-    <div class="tile"><h3>Run now</h3><p>Runs the job straight away in a cron-like shell, with a 10-minute timeout.</p></div>
-    <div class="tile"><h3>Backups</h3><p>Saved before every change. The last 50 are kept, and any can be restored.</p></div>
-    <div class="tile"><h3>Safe writes</h3><p>Checks the line hasn't changed since you opened it, then installs with <code>crontab -</code>.</p></div>
-    <div class="tile"><h3>Delete</h3><p>Removes the job and its name comment together.</p></div>
+   <div class="sx-head rv"><h2>Manage your crontab safely.</h2><p>Every change is checked, backed up, and can be undone.</p></div>
+   <div class="pg-cards">
+    <article class="bx rv"><div class="ab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></div><h3>Edit</h3><p>Change a schedule or command, with presets and a live preview of what it means.</p></article>
+    <article class="bx rv"><div class="ab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></div><h3>Pause and resume</h3><p>The line is commented out with a <code>#crondeck:paused</code> marker, not deleted.</p></article>
+    <article class="bx rv"><div class="ab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></div><h3>Run now</h3><p>Runs the job straight away in a cron-like shell, with a 10-minute timeout.</p></article>
+    <article class="bx rv"><div class="ab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></div><h3>Backups</h3><p>Saved before every change. The last 50 are kept, and any can be restored.</p></article>
+    <article class="bx rv"><div class="ab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Safe writes</h3><p>Checks the line hasn't changed since you opened it, then installs with <code>crontab -</code>.</p></article>
+    <article class="bx rv"><div class="ab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div><h3>Delete</h3><p>Removes the job and its name comment together.</p></article>
    </div>
+  </div>
+ </section>
+
+ <section class="band pg-cta">
+  <div class="wrap rv">
+   <h2>See your own cron jobs in a minute.</h2>
+   <div class="codebox"><button class="copy" type="button" data-copy="ctaF">Copy</button><pre id="ctaF">curl -fsSL https://crondeck.vercel.app/install.sh | sh</pre></div>
+   <div class="cta"><a class="btn pri big" href="#install">Install CronDeck</a><a class="btn sec big" href="#how-it-works">How it works &rarr;</a></div>
   </div>
  </section>
 </div>
@@ -612,64 +747,89 @@ footer{background:#0b0d10;border-top:1px solid #ffffff10}
   <div class="wrap">
    <h1>How run tracking works</h1>
    <p class="lede">Cron doesn't remember how a job went. CronDeck adds a small helper that does, only for the jobs you choose to track.</p>
+   <div class="hw-line">
+    <div class="hw-diff" aria-label="The change CronDeck makes to a tracked crontab line">
+     <div class="m"><i>&minus;</i><code>0 2 * * * rsync -a ~/workspace /mnt/backup</code></div>
+     <div class="p"><i>+</i><code><span class="c"># crondeck: name="Back up workspace"</span></code></div>
+     <div class="p"><i>+</i><code>0 2 * * * $HOME/.local/bin/crondeck-run back-up-workspace --notify --keep 30 -- 'rsync -a ~/workspace /mnt/backup'</code></div>
+    </div>
+    <p class="note" style="color:var(--heromuted)">Before tracking a job, CronDeck shows you this exact change. Untracked jobs are left exactly as they are.</p>
+   </div>
   </div>
  </section>
+
  <section class="band">
-  <div class="wrap two" style="margin-top:0">
-   <div>
-    <h2>A tracked line</h2>
-    <p class="muted" style="margin-top:12px">Tracked jobs run through <code>crondeck-run</code>, a POSIX shell script that CronDeck installs in <code>~/.local/bin</code>. Before tracking a job, CronDeck shows you the exact change to its line.</p>
-    <pre class="dk" style="margin-top:20px"><span class="c"># crondeck: name="Back up workspace"</span>
-<span class="o">0 2 * * *</span> $HOME/.local/bin/crondeck-run back-up-workspace \
-  --notify --keep 30 -- 'rsync -a ~/workspace /mnt/backup'</pre>
-    <p class="muted" style="margin-top:16px">Untracked jobs are left exactly as they are.</p>
-   </div>
-   <div>
-    <h2>On every run, the helper:</h2>
-    <ol class="flow" style="margin-top:18px">
-     <li><span>Writes the output to <code>~/.local/share/crondeck/runs/&lt;job&gt;/&lt;start-ms&gt;.log</code></span></li>
-     <li><span>Records the start time, end time and exit code in a <code>.json</code> file beside it</span></li>
-     <li><span>Copies only the new lines from the job's own log file, if it has one</span></li>
-     <li><span>Sends a desktop notification with <code>notify-send</code> if the run fails</span></li>
-     <li><span>Deletes runs older than <code>--keep</code> days</span></li>
-     <li><span>Exits with the job's own exit code, so cron and mail behave as before</span></li>
-    </ol>
-   </div>
-  </div>
- </section>
- <section class="band alt">
   <div class="wrap">
-   <h2>Where your data lives</h2>
-   <p class="muted" style="margin-top:12px">Everything stays in your home folder. Nothing is sent anywhere.</p>
-   <div class="scroll" style="margin-top:20px"><table>
-    <thead><tr><th>Path</th><th>What it holds</th></tr></thead>
-    <tbody>
-     <tr><td><code>~/.local/share/crondeck/backups/</code></td><td>A copy of your crontab before each change (last 50)</td></tr>
-     <tr><td><code>~/.local/share/crondeck/runs/&lt;job&gt;/</code></td><td>Output and result of each tracked run</td></tr>
-     <tr><td><code>~/.local/bin/crondeck-run</code></td><td>The run-tracking helper</td></tr>
-    </tbody></table></div>
+   <div class="sx-head rv"><h2>Watch one run, step by step.</h2><p>Press run to see what the 43-line helper does each time cron starts a tracked job.</p></div>
+   <div class="hw rv">
+    <div class="hw-ctl">
+     <button type="button" class="btn pri big" id="hwRun">&#9654; Run the job</button>
+     <label class="hw-fail"><input type="checkbox" id="hwFail"> <span>Make it fail</span></label>
+    </div>
+    <div class="hw-grid">
+     <ol class="hw-steps" id="hwSteps">
+      <li><b>Start</b><span>Cron calls <code>crondeck-run</code>, which notes the start time and runs your command</span></li>
+      <li><b>Capture output</b><span>Everything the job prints goes to <code>runs/back-up-workspace/&lt;start&gt;.log</code></span></li>
+      <li><b>Record the result</b><span>Start, end and exit code are saved in a <code>.json</code> file beside it</span></li>
+      <li><b>Tidy up</b><span>Runs older than <code>--keep 30</code> days are deleted</span></li>
+      <li><b>Notify on failure</b><span>With <code>--notify</code>, a failed run sends a desktop notification</span></li>
+      <li><b>Exit like the job</b><span>The helper exits with the job's own code, so cron and mail behave as before</span></li>
+     </ol>
+     <div class="hw-out">
+      <div class="ab-term">
+       <div class="ab-tbar"><i></i><i></i><i></i><span>~/.local/share/crondeck/runs/back-up-workspace/</span></div>
+       <pre id="hwOut" aria-live="polite"><span class="hw-dim">Press "Run the job" to start.</span></pre>
+      </div>
+      <div class="toast hw-toast" id="hwToast" hidden><div class="ti" aria-hidden="true"></div><div><b>back-up-workspace failed (exit 23)</b><span>rsync error: some files/attrs were not transferred (code 23)</span></div><small>now</small></div>
+     </div>
+    </div>
+   </div>
   </div>
  </section>
- <section class="band">
+
+ <section class="band alt">
   <div class="wrap two" style="margin-top:0">
-   <div>
-    <h2>Built with</h2>
-    <ul class="ticks">
-     <li><b>Tauri 2</b> with a Rust backend that reads crontabs, timers and the journal</li>
-     <li><b>SvelteKit</b> with Svelte 5 and TypeScript, built as a static site</li>
-     <li>Plain CSS with light and dark themes, no UI framework</li>
-     <li>Tests in Node and Rust, including an end-to-end test with a fake <code>crontab</code>, so the suite never touches your real one</li>
-    </ul>
+   <div class="rv">
+    <h2>Where your data lives</h2>
+    <p class="muted" style="margin-top:12px">Everything stays in your home folder. Nothing is sent anywhere. Click a folder to look inside.</p>
+    <div class="hw-tree">
+     <details open><summary>~/.local/share/crondeck/</summary>
+      <details><summary>backups/</summary>
+       <div class="f"><code>1796269331000--Before+editing+Sync+photos.txt</code><small>Your crontab, saved before a change</small></div>
+       <div class="f"><code>1796256458000--Before+tracking+Back+up+workspace.txt</code><small>The last 50 are kept</small></div>
+      </details>
+      <details open><summary>runs/</summary>
+       <details open><summary>back-up-workspace/</summary>
+        <div class="f"><code>1796256000000.log</code><small>What the job printed</small></div>
+        <div class="f"><code>1796256000000.json</code><small>Start, end and exit code</small></div>
+       </details>
+      </details>
+     </details>
+     <details><summary>~/.local/bin/</summary>
+      <div class="f"><code>crondeck-run</code><small>The run-tracking helper, rewritten by CronDeck on start</small></div>
+     </details>
+    </div>
    </div>
-   <div>
+   <div class="rv">
     <h2>What it reads</h2>
-    <ul class="ticks">
-     <li><code>crontab -l</code> for your own jobs</li>
-     <li><code>/etc/crontab</code> and <code>/etc/cron.d/*</code>, read-only</li>
-     <li><code>systemctl</code> and <code>systemd-analyze</code> for timers</li>
-     <li><code>journalctl -t CRON</code> for when cron jobs started</li>
-    </ul>
+    <div class="hw-reads">
+     <div><code>crontab -l</code><span>Your own jobs</span></div>
+     <div><code>/etc/crontab</code>, <code>/etc/cron.d/*</code><span>System jobs, read-only</span></div>
+     <div><code>systemctl</code>, <code>systemd-analyze</code><span>Timers and their next runs</span></div>
+     <div><code>journalctl -t CRON</code><span>When cron jobs started</span></div>
+    </div>
+    <h2 style="margin-top:40px">Built with</h2>
+    <div class="ab-stack" style="margin-top:16px"><span>Tauri 2</span><span>Rust</span><span>SvelteKit</span><span>Svelte 5</span><span>TypeScript</span><span>Plain CSS</span></div>
+    <p class="muted" style="margin-top:14px">Tests run in Node and Rust, including an end-to-end test with a fake <code>crontab</code>, so the suite never touches your real one.</p>
    </div>
+  </div>
+ </section>
+
+ <section class="band pg-cta">
+  <div class="wrap rv">
+   <h2>Try it on your own jobs.</h2>
+   <div class="codebox"><button class="copy" type="button" data-copy="ctaH">Copy</button><pre id="ctaH">curl -fsSL https://crondeck.vercel.app/install.sh | sh</pre></div>
+   <div class="cta"><a class="btn pri big" href="#install">Install CronDeck</a><a class="btn sec big" href="https://github.com/byabhisutar/crondeck/blob/main/src-tauri/src/crondeck-run.sh">Read the helper &rarr;</a></div>
   </div>
  </section>
 </div>
@@ -680,53 +840,96 @@ footer{background:#0b0d10;border-top:1px solid #ffffff10}
   <div class="wrap">
    <h1>Install CronDeck</h1>
    <p class="lede">One command, on any 64-bit Linux. Version 0.1.0.</p>
-   <div class="codebox" style="width:100%;max-width:640px;margin-top:28px;text-align:left"><button class="copy" type="button" data-copy="oneLine">Copy</button><pre id="oneLine">curl -fsSL https://crondeck.vercel.app/install.sh | sh</pre></div>
-   <p class="note">On Debian, Ubuntu and Mint it adds the CronDeck apt repository, so updates come with <code>apt upgrade</code>. Elsewhere it installs the AppImage. <a href="install.sh">Read the script</a>.</p>
-   <p class="muted" style="margin-top:26px">Or download a package yourself:</p>
-   <div class="cta sx-cta" style="margin-top:14px"><a class="btn pri big" href="https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.deb">Download .deb</a><a class="btn sec big" href="https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.AppImage">Download AppImage</a></div>
-   <p class="note">All versions and release notes are on <a href="https://github.com/byabhisutar/crondeck/releases">GitHub Releases</a>.</p>
+   <div class="in-one">
+    <div class="codebox"><button class="copy" type="button" data-copy="oneLine">Copy</button><pre id="oneLine">curl -fsSL https://crondeck.vercel.app/install.sh | sh</pre></div>
+    <div class="in-what">
+     <div><b>Debian, Ubuntu, Mint</b><span>Adds the signed CronDeck apt repository and installs. Updates come with <code>apt upgrade</code>.</span></div>
+     <div><b>Fedora, Arch, others</b><span>Installs the AppImage to <code>~/.local/bin</code> with an app-menu entry.</span></div>
+    </div>
+    <p class="note"><a href="install.sh">Read the script</a> before running it, or pick a manual method below.</p>
+   </div>
   </div>
  </section>
+
  <section class="band">
-  <div class="wrap two wide" style="margin-top:0">
-   <div>
-    <div class="numh" style="margin-top:0"><b>A</b><h3>Ubuntu, Debian, Mint, Pop!_OS</h3></div>
-    <p class="muted">Prefer to do it by hand? Add the CronDeck apt repository, then install. Updates arrive with <code>sudo apt upgrade</code>.</p>
-    <div class="codebox"><button class="copy" type="button" data-copy="dlDeb">Copy</button><pre id="dlDeb">curl -fsSL https://byabhisutar.github.io/crondeck/apt/crondeck.gpg | sudo tee /usr/share/keyrings/crondeck.gpg &gt;/dev/null
+  <div class="wrap">
+   <div class="sx-head rv"><h2>Or choose how to install.</h2><p>Same app every way. Pick what suits your system.</p></div>
+   <div class="in-box rv tabset">
+    <div class="in-tabs" role="tablist" aria-label="Install method">
+     <button type="button" role="tab" aria-selected="true" aria-controls="in-apt" id="in-apt-t"><b>Ubuntu · Debian · Mint</b><small>apt repository or .deb</small></button>
+     <button type="button" role="tab" aria-selected="false" aria-controls="in-app" id="in-app-t" tabindex="-1"><b>Any distro</b><small>AppImage, nothing to install</small></button>
+     <button type="button" role="tab" aria-selected="false" aria-controls="in-src" id="in-src-t" tabindex="-1"><b>Build from source</b><small>Node.js, Rust and Tauri 2</small></button>
+    </div>
+
+    <div class="in-panel" role="tabpanel" id="in-apt" aria-labelledby="in-apt-t">
+     <div class="numh" style="margin-top:0"><b>1</b><h3>Add the apt repository and install</h3></div>
+     <div class="codebox"><button class="copy" type="button" data-copy="dlDeb">Copy</button><pre id="dlDeb">curl -fsSL https://byabhisutar.github.io/crondeck/apt/crondeck.gpg | sudo tee /usr/share/keyrings/crondeck.gpg &gt;/dev/null
 echo "deb [arch=amd64 signed-by=/usr/share/keyrings/crondeck.gpg] https://byabhisutar.github.io/crondeck/apt stable main" | sudo tee /etc/apt/sources.list.d/crondeck.list
 sudo apt update &amp;&amp; sudo apt install crondeck</pre></div>
-    <p class="note">Or download the .deb above and run <code>sudo apt install ./CronDeck_0.1.0_amd64.deb</code>.</p>
-   </div>
-   <div>
-    <div class="numh" style="margin-top:0"><b>B</b><h3>Any other distro</h3></div>
-    <p class="muted">Download the AppImage (82 MB). Nothing to install: make it executable and run it.</p>
-    <div class="codebox"><button class="copy" type="button" data-copy="dlApp">Copy</button><pre id="dlApp">chmod +x CronDeck_0.1.0_amd64.AppImage
+     <p class="note">Updates arrive with <code>sudo apt upgrade</code>, like any other app.</p>
+     <div class="numh"><b>or</b><h3>Just the .deb (3.5 MB)</h3></div>
+     <div class="in-row"><a class="btn pri" href="https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.deb">Download .deb</a><code>sudo apt install ./CronDeck_0.1.0_amd64.deb</code></div>
+    </div>
+
+    <div class="in-panel" role="tabpanel" id="in-app" aria-labelledby="in-app-t" hidden>
+     <div class="numh" style="margin-top:0"><b>1</b><h3>Download the AppImage (82 MB)</h3></div>
+     <div class="in-row"><a class="btn pri" href="https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.AppImage">Download AppImage</a><span class="muted">Works on Fedora, Arch, openSUSE and most others.</span></div>
+     <div class="numh"><b>2</b><h3>Make it executable and run it</h3></div>
+     <div class="codebox"><button class="copy" type="button" data-copy="dlApp">Copy</button><pre id="dlApp">chmod +x CronDeck_0.1.0_amd64.AppImage
 ./CronDeck_0.1.0_amd64.AppImage</pre></div>
-   </div>
-  </div>
- </section>
- <section class="band alt">
-  <div class="wrap"><h2 style="margin-bottom:clamp(24px,4vw,40px)">Or build it from source</h2></div>
-  <div class="wrap two wide" style="margin-top:0">
-   <div class="req">
-    <div><h3>Runs on</h3><p>Linux with cron (or cronie) and/or systemd. It uses <code>crontab</code>, <code>systemctl</code>, <code>systemd-analyze</code> and <code>journalctl</code>.</p></div>
-    <div><h3>Optional</h3><p><code>notify-send</code> (libnotify) for failure notifications.</p></div>
-    <div><h3>To build from source</h3><p>Node.js 20 or newer, Rust stable, and the Tauri 2 system libraries.</p></div>
-    <div><h3>Safe to try</h3><p>Every change backs up your crontab first, and any backup can be restored from the Backups screen.</p></div>
-   </div>
-   <div>
-    <div class="numh" style="margin-top:0"><b>1</b><h3>Install the system libraries</h3></div>
-    <div class="tabs" role="tablist" id="tabs"></div>
-    <div class="codebox"><button class="copy" type="button" data-copy="deps">Copy</button><pre id="deps"></pre></div>
-    <p class="note">Something missing? See the <a href="https://v2.tauri.app/start/prerequisites/">Tauri prerequisites</a>.</p>
-    <div class="numh"><b>2</b><h3>Build CronDeck</h3></div>
-    <div class="codebox"><button class="copy" type="button" data-copy="build">Copy</button><pre id="build">git clone https://github.com/byabhisutar/crondeck.git
+     <details class="in-more"><summary>It won't start?</summary><p>AppImages need FUSE 2. Install it, then try again:</p><pre>sudo dnf install fuse-libs     # Fedora
+sudo pacman -S fuse2           # Arch
+sudo zypper install libfuse2   # openSUSE</pre></details>
+    </div>
+
+    <div class="in-panel" role="tabpanel" id="in-src" aria-labelledby="in-src-t" hidden>
+     <div class="numh" style="margin-top:0"><b>1</b><h3>Install the system libraries</h3></div>
+     <div class="tabs" role="tablist" id="tabs"></div>
+     <div class="codebox"><button class="copy" type="button" data-copy="deps">Copy</button><pre id="deps"></pre></div>
+     <p class="note">Something missing? See the <a href="https://v2.tauri.app/start/prerequisites/">Tauri prerequisites</a>.</p>
+     <div class="numh"><b>2</b><h3>Build CronDeck</h3></div>
+     <div class="codebox"><button class="copy" type="button" data-copy="build">Copy</button><pre id="build">git clone https://github.com/byabhisutar/crondeck.git
 cd crondeck
 npm install
 npm run tauri build</pre></div>
-    <p class="note">The .deb, .rpm and AppImage end up in <code>src-tauri/target/release/bundle/</code>. To try it without installing, run <code>npm run tauri dev</code>.</p>
-    <div class="numh"><b>3</b><h3>Removing it</h3></div>
-    <p class="muted">Untrack your jobs, or restore a backup from before you tracked them. Then delete <code>~/.local/share/crondeck/</code> and <code>~/.local/bin/crondeck-run</code>.</p>
+     <p class="note">Packages end up in <code>src-tauri/target/release/bundle/</code>. To try it without installing, run <code>npm run tauri dev</code>.</p>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="band alt">
+  <div class="wrap">
+   <div class="sx-head rv"><h2>Your first minute.</h2><p>Nothing changes until you choose to.</p></div>
+   <ol class="in-first">
+    <li class="rv"><b>1</b><h3>Open CronDeck</h3><p>Every cron job and systemd timer appears at once, each with its schedule in plain English.</p></li>
+    <li class="rv"><b>2</b><h3>Track a job</h3><p>Pick a job and press Track this job. You see the exact change to its line before anything is saved.</p></li>
+    <li class="rv"><b>3</b><h3>Forget about it</h3><p>Every run is recorded from now on, and a failure sends a desktop notification.</p></li>
+   </ol>
+  </div>
+ </section>
+
+ <section class="band">
+  <div class="wrap two" style="margin-top:0">
+   <div class="rv">
+    <h2>Requirements</h2>
+    <div class="hw-reads">
+     <div><code>cron</code> or <code>cronie</code>, and/or systemd<span>To have jobs to show</span></div>
+     <div><code>crontab</code>, <code>systemctl</code>, <code>journalctl</code><span>Already on almost every Linux system</span></div>
+     <div><code>notify-send</code><span>Optional, for failure notifications</span></div>
+     <div>64-bit x86 (amd64)<span>Other machines can build from source</span></div>
+    </div>
+   </div>
+   <div class="rv">
+    <h2>Removing it</h2>
+    <p class="muted" style="margin-top:12px">First untrack your jobs, or restore a backup from before you tracked them. Then:</p>
+    <div class="codebox" style="margin-top:14px"><button class="copy" type="button" data-copy="rmIt">Copy</button><pre id="rmIt"># installed with apt
+sudo apt remove crondeck
+# installed as an AppImage
+rm -f ~/.local/bin/crondeck ~/.local/share/applications/crondeck.desktop
+# then your run history, backups and the helper
+rm -rf ~/.local/share/crondeck ~/.local/bin/crondeck-run</pre></div>
+    <p class="note">To remove the apt repository too: <code>sudo rm /etc/apt/sources.list.d/crondeck.list /usr/share/keyrings/crondeck.gpg</code></p>
    </div>
   </div>
  </section>
@@ -1025,6 +1228,40 @@ if(nums.length&&"IntersectionObserver" in window&&!still){
   const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);n.textContent=(to*e).toFixed(dec);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){run(e.target);io.unobserve(e.target)}}),{threshold:.6});
  nums.forEach(n=>io.observe(n))}
+}
+</script>
+<script>
+{
+// Tab sets (Features explorer, Install methods): click or arrow keys
+document.querySelectorAll(".tabset").forEach(set=>{
+ const tabs=[...set.querySelector('[role="tablist"]').querySelectorAll('[role="tab"]')];
+ const pick=t=>{tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1;
+  const p=document.getElementById(x.getAttribute("aria-controls"));if(p)p.hidden=!on})};
+ tabs.forEach((t,i)=>{t.addEventListener("click",()=>pick(t));
+  t.addEventListener("keydown",e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();
+   const n=tabs[(i+d+tabs.length)%tabs.length];pick(n);n.focus()})})});
+
+// How it works: run simulator
+const run=document.getElementById("hwRun"),fail=document.getElementById("hwFail"),out=document.getElementById("hwOut"),toast=document.getElementById("hwToast"),steps=[...document.querySelectorAll("#hwSteps li")];
+if(run&&out){
+ const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
+ const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+ let busy=false;
+ run.addEventListener("click",async()=>{if(busy)return;busy=true;run.disabled=true;
+  const bad=fail.checked,start=Date.now(),code=bad?23:0,dur=bad?38412:41207;
+  steps.forEach(s=>s.className="");toast.hidden=true;out.innerHTML="";
+  const say=(h)=>{out.innerHTML+=h+"\n"};
+  const step=async(i,ms,fn,end="ok")=>{steps[i].className="on";await wait(ms);fn&&fn();steps[i].className=end};
+  await step(0,500,()=>say(`<span class="hw-k">cron</span> started back-up-workspace at ${new Date(start).toTimeString().slice(0,8)}`));
+  await step(1,900,()=>{say(`\n<span class="hw-dim"># ${start}.log</span>`);say("sending incremental file list");say("workspace/notes.md");say("workspace/app/src/main.rs");
+   if(bad){say(`<span class="hw-r">rsync: [sender] link_stat "workspace/tmp/cache.db" failed: No such file or directory (2)</span>`);say(`<span class="hw-r">rsync error: some files/attrs were not transferred (code 23)</span>`)}else say("sent 1.24M bytes  received 3.1K bytes")});
+  await step(2,700,()=>{say(`\n<span class="hw-dim"># ${start}.json</span>`);say(esc(`{"start":${start},"end":${start+dur},"code":`)+`<span class="${bad?"hw-r":"hw-g"}">${code}</span>}`)});
+  await step(3,500,()=>say(`\n<span class="hw-dim"># deleted 1 run older than 30 days</span>`));
+  await step(4,600,()=>{if(bad)toast.hidden=false;else say(`<span class="hw-dim"># run succeeded, no notification</span>`)},bad?"bad":"skip");
+  await step(5,500,()=>say(`\n<span class="${bad?"hw-r":"hw-g"}">exit ${code}</span> <span class="hw-dim">(${bad?"cron sees the failure, as before":"same as the job itself"})</span>`));
+  busy=false;run.disabled=false;run.innerHTML="&#9654; Run it again"});
+}
 }
 </script>
 </body>
