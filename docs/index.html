@@ -600,7 +600,29 @@ footer{background:#0b0d10;border-top:1px solid #ffffff10}
  <section class="phead band">
   <div class="wrap">
    <h1>Install CronDeck</h1>
-   <p class="lede">Build it from source in a few minutes. Ready-made .deb and AppImage packages are planned.</p>
+   <p class="lede">Download a ready-made package. Version 0.1.0 for 64-bit Linux.</p>
+   <div class="cta sx-cta"><a class="btn pri big" href="https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.deb">Download .deb</a><a class="btn sec big" href="https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.AppImage">Download AppImage</a></div>
+   <p class="note">All versions and release notes are on <a href="https://github.com/byabhisutar/crondeck/releases">GitHub Releases</a>.</p>
+  </div>
+ </section>
+ <section class="band">
+  <div class="wrap two wide" style="margin-top:0">
+   <div>
+    <div class="numh" style="margin-top:0"><b>A</b><h3>Ubuntu, Debian, Mint, Pop!_OS</h3></div>
+    <p class="muted">Download the .deb (3.5 MB), then install it. CronDeck appears in your app menu.</p>
+    <div class="codebox"><button class="copy" type="button" data-copy="dlDeb">Copy</button><pre id="dlDeb">sudo apt install ./CronDeck_0.1.0_amd64.deb</pre></div>
+   </div>
+   <div>
+    <div class="numh" style="margin-top:0"><b>B</b><h3>Any other distro</h3></div>
+    <p class="muted">Download the AppImage (82 MB). Nothing to install: make it executable and run it.</p>
+    <div class="codebox"><button class="copy" type="button" data-copy="dlApp">Copy</button><pre id="dlApp">chmod +x CronDeck_0.1.0_amd64.AppImage
+./CronDeck_0.1.0_amd64.AppImage</pre></div>
+   </div>
+  </div>
+ </section>
+ <section class="band alt">
+  <div class="wrap">
+   <h2>Or build it from source</h2>
   </div>
  </section>
  <section class="band">
@@ -608,7 +630,7 @@ footer{background:#0b0d10;border-top:1px solid #ffffff10}
    <div class="req">
     <div><h3>Runs on</h3><p>Linux with cron (or cronie) and/or systemd. It uses <code>crontab</code>, <code>systemctl</code>, <code>systemd-analyze</code> and <code>journalctl</code>.</p></div>
     <div><h3>Optional</h3><p><code>notify-send</code> (libnotify) for failure notifications.</p></div>
-    <div><h3>To build</h3><p>Node.js 20 or newer, Rust stable, and the Tauri 2 system libraries.</p></div>
+    <div><h3>To build from source</h3><p>Node.js 20 or newer, Rust stable, and the Tauri 2 system libraries.</p></div>
     <div><h3>Safe to try</h3><p>Every change backs up your crontab first, and any backup can be restored from the Backups screen.</p></div>
    </div>
    <div>
@@ -646,7 +668,7 @@ npm run tauri build</pre></div>
      <div><span>Planned</span>Edit system crontabs, using <code>pkexec</code> for root</div>
      <div><span>Planned</span>A "Stop tracking" action</div>
      <div><span>Planned</span>A tray icon showing failure counts</div>
-     <div><span>Planned</span>Packaged .deb releases</div>
+     <div><span class="done">Done</span>.deb and AppImage packages</div>
     </div>
    </div>
    <div>

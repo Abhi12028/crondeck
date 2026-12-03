@@ -97,6 +97,25 @@ For each run the helper:
 
 Untracked jobs are left exactly as they are.
 
+## Install
+
+Download the latest version from [GitHub Releases](https://github.com/byabhisutar/crondeck/releases/latest).
+
+- **Ubuntu, Debian, Mint, Pop!_OS:** download [`CronDeck_0.1.0_amd64.deb`](https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.deb), then:
+
+  ```bash
+  sudo apt install ./CronDeck_0.1.0_amd64.deb
+  ```
+
+- **Any other distro:** download [`CronDeck_0.1.0_amd64.AppImage`](https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.AppImage), then:
+
+  ```bash
+  chmod +x CronDeck_0.1.0_amd64.AppImage
+  ./CronDeck_0.1.0_amd64.AppImage
+  ```
+
+To build it yourself, see [Getting started](#getting-started).
+
 ## Requirements
 
 - Linux with `cron` (or `cronie`) and/or systemd.
@@ -189,7 +208,6 @@ To remove CronDeck completely:
 - Edit system crontabs with `pkexec`.
 - A "Stop tracking" action.
 - A tray icon showing failure counts.
-- Packaged `.deb` releases.
 
 ## License
 
