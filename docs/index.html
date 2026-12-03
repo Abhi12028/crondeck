@@ -600,8 +600,11 @@ footer{background:#0b0d10;border-top:1px solid #ffffff10}
  <section class="phead band">
   <div class="wrap">
    <h1>Install CronDeck</h1>
-   <p class="lede">Download a ready-made package. Version 0.1.0 for 64-bit Linux.</p>
-   <div class="cta sx-cta"><a class="btn pri big" href="https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.deb">Download .deb</a><a class="btn sec big" href="https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.AppImage">Download AppImage</a></div>
+   <p class="lede">One command, on any 64-bit Linux. Version 0.1.0.</p>
+   <div class="codebox" style="width:100%;max-width:640px;margin-top:28px;text-align:left"><button class="copy" type="button" data-copy="oneLine">Copy</button><pre id="oneLine">curl -fsSL https://crondeck.vercel.app/install.sh | sh</pre></div>
+   <p class="note">On Debian, Ubuntu and Mint it adds the CronDeck apt repository, so updates come with <code>apt upgrade</code>. Elsewhere it installs the AppImage. <a href="install.sh">Read the script</a>.</p>
+   <p class="muted" style="margin-top:26px">Or download a package yourself:</p>
+   <div class="cta sx-cta" style="margin-top:14px"><a class="btn pri big" href="https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.deb">Download .deb</a><a class="btn sec big" href="https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.AppImage">Download AppImage</a></div>
    <p class="note">All versions and release notes are on <a href="https://github.com/byabhisutar/crondeck/releases">GitHub Releases</a>.</p>
   </div>
  </section>
@@ -609,7 +612,7 @@ footer{background:#0b0d10;border-top:1px solid #ffffff10}
   <div class="wrap two wide" style="margin-top:0">
    <div>
     <div class="numh" style="margin-top:0"><b>A</b><h3>Ubuntu, Debian, Mint, Pop!_OS</h3></div>
-    <p class="muted">Add the CronDeck apt repository once, then install. Updates arrive with <code>sudo apt upgrade</code>.</p>
+    <p class="muted">Prefer to do it by hand? Add the CronDeck apt repository, then install. Updates arrive with <code>sudo apt upgrade</code>.</p>
     <div class="codebox"><button class="copy" type="button" data-copy="dlDeb">Copy</button><pre id="dlDeb">curl -fsSL https://byabhisutar.github.io/crondeck/apt/crondeck.gpg | sudo tee /usr/share/keyrings/crondeck.gpg &gt;/dev/null
 echo "deb [arch=amd64 signed-by=/usr/share/keyrings/crondeck.gpg] https://byabhisutar.github.io/crondeck/apt stable main" | sudo tee /etc/apt/sources.list.d/crondeck.list
 sudo apt update &amp;&amp; sudo apt install crondeck</pre></div>

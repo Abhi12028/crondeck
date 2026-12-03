@@ -29,7 +29,14 @@
 
 ## Install
 
-**Ubuntu, Debian, Mint** (with automatic updates through `apt upgrade`):
+```bash
+curl -fsSL https://crondeck.vercel.app/install.sh | sh
+```
+
+On Debian, Ubuntu and Mint this adds the apt repository below; elsewhere it installs the AppImage.
+([Read the script](docs/install.sh).)
+
+**Or by hand on Ubuntu, Debian, Mint** (updates come with `apt upgrade`):
 
 ```bash
 curl -fsSL https://byabhisutar.github.io/crondeck/apt/crondeck.gpg | sudo tee /usr/share/keyrings/crondeck.gpg >/dev/null
