@@ -45,3 +45,13 @@ jobs:
             - Debian / Ubuntu / Mint: download the `.deb` and run `sudo apt install ./CronDeck_*.deb`
             - Any distro: download the `.AppImage`, run `chmod +x CronDeck_*.AppImage`, then open it
           releaseDraft: true
+
+      # Tauri names the package "cron-deck"; rename it so `apt install crondeck` works.
+      - name: Rename the .deb package to crondeck
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          deb=$(ls src-tauri/target/release/bundle/deb/*.deb)
+          scripts/fix-deb.sh "$deb"
+          gh release upload "${{ github.ref_name }}" "$deb" --clobber

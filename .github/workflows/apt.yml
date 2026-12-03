@@ -1,0 +1,55 @@
+name: Apt repository
+
+# When a release is published, add its .deb to the apt repository in docs/apt
+# (served by GitHub Pages), re-sign it, and push.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to add, e.g. v0.1.0
+        required: true
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: apt-repo
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Import the signing key
+        run: echo "${{ secrets.APT_SIGNING_KEY }}" | gpg --batch --import
+
+      - name: Add the release's .deb
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/deb"
+          gh release download "$TAG" --pattern '*.deb' --dir "$RUNNER_TEMP/deb"
+          scripts/apt-repo.sh "${{ secrets.APT_KEY_ID }}" "$RUNNER_TEMP"/deb/*.deb
+
+      - name: Commit and push
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/apt
+          git diff --cached --quiet && exit 0
+          git commit -m "Apt repository: add $TAG"
+          git push
+
+      # Pushes made with GITHUB_TOKEN may not rebuild Pages on their own.
+      - name: Rebuild GitHub Pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

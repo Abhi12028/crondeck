@@ -609,8 +609,11 @@ footer{background:#0b0d10;border-top:1px solid #ffffff10}
   <div class="wrap two wide" style="margin-top:0">
    <div>
     <div class="numh" style="margin-top:0"><b>A</b><h3>Ubuntu, Debian, Mint, Pop!_OS</h3></div>
-    <p class="muted">Download the .deb (3.5 MB), then install it. CronDeck appears in your app menu.</p>
-    <div class="codebox"><button class="copy" type="button" data-copy="dlDeb">Copy</button><pre id="dlDeb">sudo apt install ./CronDeck_0.1.0_amd64.deb</pre></div>
+    <p class="muted">Add the CronDeck apt repository once, then install. Updates arrive with <code>sudo apt upgrade</code>.</p>
+    <div class="codebox"><button class="copy" type="button" data-copy="dlDeb">Copy</button><pre id="dlDeb">curl -fsSL https://byabhisutar.github.io/crondeck/apt/crondeck.gpg | sudo tee /usr/share/keyrings/crondeck.gpg &gt;/dev/null
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/crondeck.gpg] https://byabhisutar.github.io/crondeck/apt stable main" | sudo tee /etc/apt/sources.list.d/crondeck.list
+sudo apt update &amp;&amp; sudo apt install crondeck</pre></div>
+    <p class="note">Or download the .deb above and run <code>sudo apt install ./CronDeck_0.1.0_amd64.deb</code>.</p>
    </div>
    <div>
     <div class="numh" style="margin-top:0"><b>B</b><h3>Any other distro</h3></div>

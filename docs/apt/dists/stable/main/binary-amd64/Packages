@@ -1,0 +1,17 @@
+Package: crondeck
+Version: 0.1.0
+Architecture: amd64
+Maintainer: Abhishek Sutar
+Installed-Size: 12638
+Depends: libwebkit2gtk-4.1-0, libgtk-3-0
+Filename: pool/main/c/crondeck/crondeck_0.1.0_amd64.deb
+Size: 2372288
+MD5sum: ed2b55897ceff5d212a67e5ca95dac63
+SHA1: 1b7aa0603df73014131c9713062fa547f7c2e421
+SHA256: 1e2d777a47c16b991c30aaa2be773652a6a10d3c19d8c8dc0c3a1d78d921e02b
+Section: utils
+Priority: optional
+Homepage: https://crondeck.vercel.app
+Description: See every cron job and systemd timer on your machine
+ CronDeck shows every cron job and systemd timer on your Linux machine in one window: plain-English schedules, run history with exit codes and output, failure notifications and crontab backups.
+

@@ -29,10 +29,16 @@
 
 ## Install
 
-| Distro | Download | Then run |
-|---|---|---|
-| Ubuntu, Debian, Mint | [`.deb`](https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.deb) | `sudo apt install ./CronDeck_0.1.0_amd64.deb` |
-| Any other | [`.AppImage`](https://github.com/byabhisutar/crondeck/releases/download/v0.1.0/CronDeck_0.1.0_amd64.AppImage) | `chmod +x CronDeck_*.AppImage && ./CronDeck_*.AppImage` |
+**Ubuntu, Debian, Mint** (with automatic updates through `apt upgrade`):
+
+```bash
+curl -fsSL https://byabhisutar.github.io/crondeck/apt/crondeck.gpg | sudo tee /usr/share/keyrings/crondeck.gpg >/dev/null
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/crondeck.gpg] https://byabhisutar.github.io/crondeck/apt stable main" | sudo tee /etc/apt/sources.list.d/crondeck.list
+sudo apt update && sudo apt install crondeck
+```
+
+**Any distro:** download the [AppImage](https://github.com/byabhisutar/crondeck/releases/latest), then `chmod +x CronDeck_*.AppImage && ./CronDeck_*.AppImage`.
+A plain [`.deb`](https://github.com/byabhisutar/crondeck/releases/latest) is on the releases page too.
 
 Needs `cron` and/or systemd. `notify-send` is optional, for notifications.
 

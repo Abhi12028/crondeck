@@ -1,0 +1,14 @@
+Origin: CronDeck
+Label: CronDeck
+Suite: stable
+Codename: stable
+Architectures: amd64
+Components: main
+Description: CronDeck, see every cron job and systemd timer
+Date: Thu, 03 Dec 2026 03:28:29 +0000
+MD5Sum:
+ 76745c39553c886bdfc4fee3c5cb7126 707 main/binary-amd64/Packages
+ d20959ad82a24f416bcfa5497ce0c738 482 main/binary-amd64/Packages.gz
+SHA256:
+ 6df641cba349b99e9aab0aafa49581036dab5f4deaf86a4a22d57fc0c3c374a6 707 main/binary-amd64/Packages
+ 4dfec50c80d8abcba747665dc862a7fc1851c0b4684114f4bae5a913b7ea8da4 482 main/binary-amd64/Packages.gz
