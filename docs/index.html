@@ -311,6 +311,85 @@ footer{background:#0b0d10;border-top:1px solid #ffffff10}
 @media(max-width:900px){.bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sx-split{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.bento{grid-template-columns:minmax(0,1fr)}.bx.s2{grid-column:auto}.sx-tr{grid-template-columns:minmax(0,1fr);justify-items:start;gap:6px}.sx-tr .sx-arrow{transform:rotate(90deg)}.mini24 .ln,.mini24 .hrs{grid-template-columns:6em minmax(0,1fr)}.mini24 .hrs div span:nth-child(even){display:none}.sx-frame{transform:none!important}}
 @media(prefers-reduced-motion:reduce){.sx-row{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.js .rv{opacity:1;transform:none;transition:none}.sx-frame{transform:none!important}.strip.grow i,.toast{transition:none}.rv:not(.in) .strip.grow i{transform:none}.rv:not(.in) .toast{transform:none;opacity:1}}
+/* ---- about page ---- */
+.pill.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.ab-hero{padding-bottom:clamp(48px,7vw,96px)}
+.ab-switch{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;margin-top:34px;padding:4px;border-radius:99px;background:#ffffff0c;border:1px solid #ffffff1c}
+.ab-switch button{position:relative;z-index:1;min-height:44px;padding:0 22px;border:0;border-radius:99px;background:none;color:var(--heromuted);font:inherit;font-weight:600;font-size:15px;cursor:pointer;transition:color .3s}
+.ab-switch button[aria-pressed="true"]{color:#1a1e24}
+.ab-switch button:focus-visible{outline:2px solid #f07b40;outline-offset:2px}
+.ab-switch i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:#f07b40;box-shadow:0 6px 24px #f07b4066;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.ab-switch.after i{transform:translateX(100%)}
+.ab-stage{display:grid;width:100%;max-width:880px;margin-top:28px;text-align:left}
+.ab-panel{grid-area:1/1;transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1),filter .45s}
+.ab-panel[aria-hidden="true"]{opacity:0;transform:translateY(14px) scale(.98);filter:blur(4px);pointer-events:none;visibility:hidden}
+.ab-term{border-radius:14px;background:#08090b;border:1px solid #ffffff18;box-shadow:0 30px 80px #000a;overflow:hidden}
+.ab-tbar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#ffffff08;border-bottom:1px solid #ffffff12;color:#7d8692;font-size:13px}
+.ab-tbar i{width:11px;height:11px;border-radius:50%;background:#ffffff22}
+.ab-tbar span{margin-left:8px;font-family:var(--mono)}
+.ab-term pre{margin:0;padding:16px 18px;background:none;border:0;color:#b9c0c8;font-size:13px;line-height:1.7;white-space:pre;overflow-x:auto}
+.ab-term .p{color:#f07b40;font-weight:700}
+.ab-qs{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 18px}
+.ab-qs span{font-size:13.5px;color:#ef5b51;border:1px dashed #ef5b5166;background:#ef5b510f;border-radius:99px;padding:4px 12px}
+.ab-jobs{display:grid;gap:10px}
+.ab-job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,#171a20,#111318);border:1px solid #ffffff14;box-shadow:0 20px 50px #0007;color:var(--heroink)}
+.ab-job.f{border-color:#ef5b5155}
+.ab-job b{font-size:17px}
+.ab-job small{grid-column:1/-1;color:#c9cfd6;font-size:14px}
+.ab-job em{grid-column:1/-1;font-style:normal;color:#7d8692;font-size:13.5px}
+.ab-job.f em{color:#ef8f88}
+.ab-panel[aria-hidden="false"] .ab-job{animation:abIn .5s cubic-bezier(.2,.8,.2,1) both}
+.ab-panel[aria-hidden="false"] .ab-job:nth-child(2){animation-delay:.08s}
+.ab-panel[aria-hidden="false"] .ab-job:nth-child(3){animation-delay:.16s}
+@keyframes abIn{from{opacity:0;transform:translateY(12px)}}
+.ab-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ab-stats div{padding:24px 22px;border-radius:18px;background:linear-gradient(180deg,#171a20,#111318);border:1px solid #ffffff14;display:grid;gap:6px}
+.ab-stats b{font-size:clamp(38px,5vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1;background:linear-gradient(180deg,#fff 20%,#f07b40);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.ab-stats span{color:var(--muted);font-size:15px}
+.ab-rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ab-rules .bx{grid-template-rows:auto auto 1fr;align-content:start}
+.ab-ic{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:#f07b401a;border:1px solid #f07b4044}
+.ab-ic svg{width:24px;height:24px;fill:none;stroke:#f07b40;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ab-prog{display:flex;align-items:center;gap:14px;margin-top:18px}
+.ab-prog div{flex:1;height:8px;border-radius:99px;background:#ffffff12;overflow:hidden}
+.ab-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3ebb70,#f07b40);transform-origin:left;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.rv:not(.in) .ab-prog i{transform:scaleX(0)}
+.ab-prog span{color:var(--muted);font-size:14px;white-space:nowrap}
+.ab-road{position:relative;display:grid;gap:10px;margin-top:22px;padding-left:26px}
+.ab-road::before{content:"";position:absolute;left:7px;top:14px;bottom:14px;width:2px;background:linear-gradient(#3ebb70 0 36%,#ffffff1a 36%)}
+.ab-road details{position:relative;border-radius:12px;background:#14171c;border:1px solid #ffffff14;transition:border-color .25s,background .25s}
+.ab-road details::before{content:"";position:absolute;left:-25px;top:17px;width:12px;height:12px;border-radius:50%;background:#0e1013;border:2px solid #6c747f}
+.ab-road details.done::before{background:#3ebb70;border-color:#3ebb70;box-shadow:0 0 0 4px #3ebb7022}
+.ab-road details:hover,.ab-road details[open]{border-color:#f07b4066;background:#171a20}
+.ab-road summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none;font-weight:600}
+.ab-road summary::-webkit-details-marker{display:none}
+.ab-road summary::after{content:"+";color:#7d8692;font-size:20px;line-height:1;transition:transform .25s}
+.ab-road details[open] summary::after{transform:rotate(45deg);color:#f07b40}
+.ab-road summary:focus-visible{outline:2px solid #f07b40;outline-offset:2px;border-radius:12px}
+.ab-road summary span{font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:99px;background:#ffffff0f;color:var(--muted)}
+.ab-road .done summary span{background:#3ebb7022;color:#3ebb70}
+.ab-road details:nth-child(3) summary span{background:#f07b4022;color:#f07b40}
+.ab-road details p{margin:0;padding:0 14px 14px;color:var(--muted);font-size:15px}
+.ab-road code,.ab-lims code{overflow-wrap:anywhere}
+.ab-lims{display:grid;gap:12px;margin-top:22px}
+.ab-lims div{padding:16px 18px;border-radius:12px;background:#14171c;border:1px solid #ffffff14;border-left:3px solid #dda733}
+.ab-lims p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.ab-maker{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(20px,4vw,48px);align-items:center;padding:clamp(24px,4vw,44px);border-radius:24px;background:radial-gradient(60% 120% at 0% 0%,#f07b4022,transparent 60%),linear-gradient(180deg,#171a20,#111318);border:1px solid #ffffff18;overflow:hidden}
+.ab-av{width:clamp(88px,11vw,128px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(30px,4vw,44px);font-weight:800;letter-spacing:-.03em;color:#1a1e24;background:conic-gradient(from 210deg,#f07b40,#ffb37f,#d45f26,#f07b40);box-shadow:0 0 0 6px #ffffff0c,0 20px 60px #f07b4044}
+.ab-who small{color:#f07b40;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:12.5px}
+.ab-who h2{margin-top:6px}
+.ab-who .muted{margin-top:10px;max-width:52ch}
+.ab-stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ab-stack span{font-size:13.5px;font-weight:600;padding:5px 12px;border-radius:99px;border:1px solid #ffffff1c;background:#ffffff08;color:#c9cfd6;transition:border-color .2s,color .2s,transform .2s}
+.ab-stack span:hover{border-color:#f07b40;color:#fff;transform:translateY(-2px)}
+.ab-time{list-style:none;margin:0;padding:0 0 0 18px;display:grid;gap:18px;border-left:2px solid #ffffff18;align-self:stretch;align-content:center}
+.ab-time li{position:relative;color:var(--muted);font-size:14.5px}
+.ab-time li::before{content:"";position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;background:#f07b40;box-shadow:0 0 0 4px #f07b4022}
+.ab-time b{display:block;color:var(--ink);font-size:15px}
+@media(max-width:1000px){.ab-rules{grid-template-columns:repeat(2,minmax(0,1fr))}.ab-maker{grid-template-columns:auto minmax(0,1fr)}.ab-time{grid-column:1/-1;border-left:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 28px}.ab-time li::before{display:none}}
+@media(max-width:760px){.ab-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.ab-rules{grid-template-columns:minmax(0,1fr)}.ab-maker{grid-template-columns:minmax(0,1fr);justify-items:start}.ab-switch button{padding:0 14px;font-size:14px}.ab-job{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.ab-panel,.ab-switch i,.ab-prog i{transition:none}.ab-panel[aria-hidden="false"] .ab-job{animation:none}.rv:not(.in) .ab-prog i{transform:none}}
 </style>
 </head>
 <body>
@@ -655,33 +734,102 @@ npm run tauri build</pre></div>
 
 <!-- ABOUT -->
 <div class="page" data-page="about" hidden>
- <section class="phead band">
+ <section class="phead band ab-hero">
   <div class="wrap">
    <h1>Why CronDeck exists</h1>
-   <p class="lede">Cron is reliable but hard to see into. Jobs live in several files, the schedule syntax is hard to read, and when a job fails you usually find out days later from a log that mixes every run together.</p>
-  </div>
- </section>
- <section class="band">
-  <div class="wrap two" style="margin-top:0">
-   <div>
-    <h2>Roadmap</h2>
-    <div class="road">
-     <div><span class="done">Done</span>See, edit, pause, track and back up your crontab</div>
-     <div><span>Planned</span>Edit system crontabs, using <code>pkexec</code> for root</div>
-     <div><span>Planned</span>A "Stop tracking" action</div>
-     <div><span>Planned</span>A tray icon showing failure counts</div>
-     <div><span class="done">Done</span>.deb and AppImage packages</div>
+   <p class="lede">Cron is reliable but hard to see into. Jobs live in several files, the schedule syntax is hard to read, and when a job fails you usually find out days later.</p>
+   <div class="ab-switch" role="group" aria-label="Compare">
+    <button type="button" data-view="before" aria-pressed="true">Without CronDeck</button>
+    <button type="button" data-view="after" aria-pressed="false">With CronDeck</button>
+    <i aria-hidden="true"></i>
+   </div>
+   <div class="ab-stage" id="abStage" data-view="before">
+    <div class="ab-panel ab-before" aria-hidden="false">
+     <div class="ab-term">
+      <div class="ab-tbar"><i></i><i></i><i></i><span>~ : bash</span></div>
+<pre><span class="p">$</span> crontab -l
+*/15 * * * * rsync -a ~/Pictures/ nas:/photos/ &gt;&gt; ~/sync.log 2&gt;&amp;1
+0 2 * * * /home/me/bin/backup.sh
+30 2 * * 1-5 /home/me/bin/restart-db.sh
+<span class="p">$</span> grep CRON /var/log/syslog | tail -2
+Dec  3 09:15:01 box CRON[4121]: (me) CMD (rsync -a ~/Pictures/ ...)
+Dec  3 09:30:01 box CRON[4388]: (me) CMD (rsync -a ~/Pictures/ ...)
+<span class="p">$</span> tail -1 ~/sync.log
+rsync: connection unexpectedly closed (code 12)</pre>
+      <div class="ab-qs"><span>Did it fail?</span><span>Which run?</span><span>How often?</span><span>When is the next one?</span></div>
+     </div>
+    </div>
+    <div class="ab-panel ab-after" aria-hidden="true">
+     <div class="ab-jobs">
+      <div class="ab-job f"><b>Sync photos</b><span class="pill fail">Failed 12 min ago</span><small>Every 15 minutes · next at 09:45</small><em>rsync: connection unexpectedly closed (code 12) · same error in 2 of the last 30 runs</em></div>
+      <div class="ab-job"><b>Back up workspace</b><span class="pill ok">Succeeded</span><small>Every day at 02:00 · next in 16 h</small><em>Took 41 s · 30 days of history kept</em></div>
+      <div class="ab-job"><b>Restart dev database</b><span class="pill ok">Succeeded</span><small>At 02:30, Monday to Friday · next tomorrow</small><em>Exit code 0 · desktop notification if it fails</em></div>
+     </div>
     </div>
    </div>
-   <div>
-    <h2>Limitations today</h2>
-    <ul class="ticks">
-     <li><b>System crontabs are read-only.</b> <code>/etc/crontab</code>, <code>/etc/cron.d/*</code> and systemd timers can be viewed but not edited yet.</li>
-     <li><b>Cron history is limited.</b> For untracked cron jobs, only start times are known from the journal. Exit codes come from tracked jobs and systemd timers.</li>
-    </ul>
-    <h2 style="margin-top:40px">Get involved</h2>
-    <p class="muted" style="margin-top:12px">CronDeck is MIT licensed and built by Abhishek Sutar. Bug reports, ideas and pull requests are welcome.</p>
-    <div class="cta"><a class="btn line" href="https://github.com/byabhisutar/crondeck/issues">Open an issue</a><a class="btn line" href="https://github.com/byabhisutar/crondeck">Star on GitHub</a></div>
+  </div>
+ </section>
+
+ <section class="band">
+  <div class="wrap">
+   <div class="ab-stats rv">
+    <div><b data-count="23">23</b><span>automated tests</span></div>
+    <div><b data-count="43">43</b><span>lines in the run-tracking helper</span></div>
+    <div><b data-count="2.3" data-dec="1">2.3</b><span>MB .deb package</span></div>
+    <div><b data-count="0">0</b><span>network requests the app makes</span></div>
+   </div>
+
+   <div class="sx-head rv" style="margin-top:clamp(56px,8vw,96px)"><h2>Built on four rules</h2><p>Every feature in CronDeck has to keep all of these.</p></div>
+   <div class="ab-rules">
+    <article class="bx rv"><div class="ab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h3>Your machine only</h3><p>No account, no telemetry, no server. CronDeck reads the files already on your system and stores runs in <code>~/.local/share</code>.</p></article>
+    <article class="bx rv"><div class="ab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Cron stays cron</h3><p>Tracked jobs exit with their own code, so cron and mail behave exactly as before. Jobs you don't track are never touched.</p></article>
+    <article class="bx rv"><div class="ab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></div><h3>Every change can be undone</h3><p>Your crontab is backed up before every write, the last 50 are kept, and <code>crontab -</code> refuses a broken file.</p></article>
+    <article class="bx rv"><div class="ab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg></div><h3>Plain words over syntax</h3><p>Schedules read as sentences, errors are found for you, and new jobs need no cron syntax at all.</p></article>
+   </div>
+  </div>
+ </section>
+
+ <section class="band alt">
+  <div class="wrap two" style="margin-top:0">
+   <div class="rv">
+    <h2>Roadmap</h2>
+    <div class="ab-prog"><div><i style="width:40%"></i></div><span>2 of 5 shipped</span></div>
+    <div class="ab-road">
+     <details class="done"><summary><span>Shipped</span>See, edit, pause, track and back up your crontab</summary><p>Every cron job and systemd timer in one list, run history for tracked jobs, the log viewer, the four-step builder and backups.</p></details>
+     <details class="done"><summary><span>Shipped</span>.deb, AppImage and an apt repository</summary><p>Install with one command: <code>curl -fsSL https://crondeck.vercel.app/install.sh | sh</code>. Updates come with <code>apt upgrade</code>.</p></details>
+     <details><summary><span>Next</span>Edit system crontabs</summary><p><code>/etc/crontab</code> and <code>/etc/cron.d/*</code> are read-only today. Editing them will ask for your password through <code>pkexec</code>.</p></details>
+     <details><summary><span>Planned</span>A "Stop tracking" action</summary><p>Turn a tracked job back into a plain cron line in one click, keeping its history.</p></details>
+     <details><summary><span>Planned</span>A tray icon with failure counts</summary><p>See at a glance whether anything failed, without opening the window.</p></details>
+    </div>
+    <p class="note">Have an idea? <a href="https://github.com/byabhisutar/crondeck/issues/new">Suggest it on GitHub</a>.</p>
+   </div>
+   <div class="rv">
+    <h2>Honest limits</h2>
+    <div class="ab-lims">
+     <div><b>System crontabs are read-only</b><p><code>/etc/crontab</code>, <code>/etc/cron.d/*</code> and systemd timers can be viewed but not edited yet.</p></div>
+     <div><b>Cron history is limited</b><p>For untracked cron jobs only start times are known, from the journal. Exit codes come from tracked jobs and systemd timers.</p></div>
+     <div><b>64-bit x86 Linux only</b><p>Packages are built for amd64. Other machines can build from source.</p></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="band">
+  <div class="wrap">
+   <div class="ab-maker rv">
+    <div class="ab-av" aria-hidden="true">AS</div>
+    <div class="ab-who">
+     <small>Designed and built by</small>
+     <h2>Abhishek Sutar</h2>
+     <p class="muted">CronDeck is open source under the MIT license. Bug reports, ideas and pull requests are all welcome.</p>
+     <div class="ab-stack"><span>Rust</span><span>Tauri 2</span><span>Svelte 5</span><span>SvelteKit</span><span>TypeScript</span><span>Plain CSS</span></div>
+     <div class="cta"><a class="btn pri" href="https://github.com/byabhisutar">@byabhisutar on GitHub</a><a class="btn line" href="https://github.com/byabhisutar/crondeck">Star CronDeck</a><a class="btn line" href="https://github.com/byabhisutar/crondeck/issues">Report a bug</a></div>
+    </div>
+    <ol class="ab-time">
+     <li><b>1 Dec 2026</b>First commit</li>
+     <li><b>2 Dec 2026</b>Open-sourced, website live</li>
+     <li><b>3 Dec 2026</b>v0.1.0 released, apt repository</li>
+    </ol>
    </div>
   </div>
  </section>
@@ -857,6 +1005,26 @@ function route(){const h=location.hash.slice(1),name=names.includes(h)?h:"home";
  document.title=name==="home"?"CronDeck for Linux":"CronDeck · "+document.querySelector(`.links a[href="#${name}"]`).textContent;
  window.scrollTo(0,0);if(name==="home"){draw();doTilt()}}
 addEventListener("hashchange",route);route();
+}
+</script>
+<script>
+{
+// About page: before/after switch
+const sw=document.querySelector(".ab-switch"),stage=document.getElementById("abStage");
+if(sw&&stage){const btns=[...sw.querySelectorAll("button")];
+ const show=v=>{stage.dataset.view=v;sw.classList.toggle("after",v==="after");
+  btns.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)));
+  stage.querySelectorAll(".ab-panel").forEach(p=>p.setAttribute("aria-hidden",String(!p.classList.contains("ab-"+v))))};
+ btns.forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)))}
+// About page: numbers count up the first time they scroll into view
+const nums=[...document.querySelectorAll(".ab-stats b[data-count]")];
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(nums.length&&"IntersectionObserver" in window&&!still){
+ nums.forEach(n=>n.textContent=n.dataset.dec?"0.0":"0");
+ const run=n=>{const to=+n.dataset.count,dec=+(n.dataset.dec||0),t0=performance.now(),dur=1400;
+  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);n.textContent=(to*e).toFixed(dec);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){run(e.target);io.unobserve(e.target)}}),{threshold:.6});
+ nums.forEach(n=>io.observe(n))}
 }
 </script>
 </body>
