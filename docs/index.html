@@ -502,6 +502,52 @@ footer{background:#0b0d10;border-top:1px solid #ffffff10}
 @media(max-width:700px){.in-tabs,.in-first,.in-what{grid-template-columns:minmax(0,1fr)}.in-first li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-14px;transform:translateX(-50%) rotate(90deg)}}
 @media(max-width:560px){.fx-list,.pg-cards{grid-template-columns:minmax(0,1fr)}.fx-list span{display:none}}
 @media(prefers-reduced-motion:reduce){.fx-panel,.in-panel,.hw-toast,.fx-panel:not([hidden]) .fx-desk .toast{animation:none}.fx-list button,.in-tabs button,.hw-steps li{transition:none}}
+/* ---- polish: consistent code boxes, chips and spacing ---- */
+/* Code boxes: Copy sits at the right, centred on one-line commands, top-right on longer ones */
+.codebox pre{padding:16px 104px 16px 18px}
+.copy{top:10px;right:10px;display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:76px;padding:0 14px;line-height:1;transition:border-color .2s,background .2s,color .2s}
+.copy:hover{border-color:#f07b40;color:#fff}
+.copy:focus-visible{outline:2px solid #f07b40;outline-offset:2px}
+/* Chips and pills: fixed height, text centred both ways */
+.pill,.tag,.road span,.ab-road summary span,.loghead span,.sx-badge span,.ab-stack span,.ab-qs span,.chips button{display:inline-flex;align-items:center;justify-content:center;line-height:1;white-space:nowrap;box-sizing:border-box}
+.pill{height:22px;padding:0 10px}
+.tag{height:18px;padding:0 8px}
+.road span,.ab-road summary span{height:24px;padding:0 11px}
+.loghead span{height:26px;padding:0 11px}
+.sx-badge span{height:24px;padding:0 11px}
+.ab-stack span{height:32px;padding:0 14px}
+.ab-qs span{height:30px;padding:0 13px}
+.numh b{font-size:15px;line-height:1}
+/* Text helpers */
+.note code,.muted code,.ticks code{overflow-wrap:anywhere}
+.note{line-height:1.55}
+/* bento and card grids: equal-height descriptions so headings line up across a row */
+.bx p{min-height:3.2em}
+.bx-vis .toast{width:100%;grid-template-columns:36px minmax(0,1fr)}.bx-vis .toast small{display:none}
+.toast b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast[hidden]{display:none!important}
+/* plain-English list: one aligned column */
+.plain div{grid-template-columns:9.5em minmax(0,1fr)}
+/* roadmap labels: same width */
+.ab-road summary span{min-width:80px}
+.road span{min-width:76px}
+/* homepage schedule chips */
+.chips{gap:8px}
+/* file tree descriptions in the body font */
+.hw-tree .f small{font-family:"Ubuntu Sans",system-ui,sans-serif}
+/* install hero copy button, larger text */
+.in-one .copy{top:12px}
+/* multi-line code: terminal bar with Copy, never over the code */
+.codebox.multi{border:1px solid var(--line);border-radius:12px;background:var(--surf2);overflow:hidden}
+.codebox.multi::before{content:"";display:block;height:46px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 20px 23px,#ffffff26 5px,transparent 5.5px),radial-gradient(circle at 38px 23px,#ffffff26 5px,transparent 5.5px),radial-gradient(circle at 56px 23px,#ffffff26 5px,transparent 5.5px),#ffffff05}
+.codebox.multi pre{border:0;border-radius:0;background:none;padding:16px 18px}
+.codebox.multi .copy{top:6px;right:6px;min-height:34px}
+/* footer */
+footer .wrap{gap:10px 26px}
+footer .wrap span{margin-right:auto;color:var(--muted)}
+footer a{color:var(--muted);text-decoration:none;font-weight:500;transition:color .2s}
+footer a:hover{color:#f07b40}
+@media(max-width:640px){.codebox pre{white-space:pre-wrap;overflow-wrap:anywhere}footer .wrap span{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -863,8 +909,10 @@ footer{background:#0b0d10;border-top:1px solid #ffffff10}
 
     <div class="in-panel" role="tabpanel" id="in-apt" aria-labelledby="in-apt-t">
      <div class="numh" style="margin-top:0"><b>1</b><h3>Add the apt repository and install</h3></div>
-     <div class="codebox"><button class="copy" type="button" data-copy="dlDeb">Copy</button><pre id="dlDeb">curl -fsSL https://byabhisutar.github.io/crondeck/apt/crondeck.gpg | sudo tee /usr/share/keyrings/crondeck.gpg &gt;/dev/null
-echo "deb [arch=amd64 signed-by=/usr/share/keyrings/crondeck.gpg] https://byabhisutar.github.io/crondeck/apt stable main" | sudo tee /etc/apt/sources.list.d/crondeck.list
+     <div class="codebox"><button class="copy" type="button" data-copy="dlDeb">Copy</button><pre id="dlDeb">R=https://byabhisutar.github.io/crondeck/apt
+K=/usr/share/keyrings/crondeck.gpg
+curl -fsSL $R/crondeck.gpg | sudo tee $K &gt;/dev/null
+echo "deb [arch=amd64 signed-by=$K] $R stable main" | sudo tee /etc/apt/sources.list.d/crondeck.list
 sudo apt update &amp;&amp; sudo apt install crondeck</pre></div>
      <p class="note">Updates arrive with <code>sudo apt upgrade</code>, like any other app.</p>
      <div class="numh"><b>or</b><h3>Just the .deb (3.5 MB)</h3></div>
@@ -925,11 +973,13 @@ npm run tauri build</pre></div>
     <p class="muted" style="margin-top:12px">First untrack your jobs, or restore a backup from before you tracked them. Then:</p>
     <div class="codebox" style="margin-top:14px"><button class="copy" type="button" data-copy="rmIt">Copy</button><pre id="rmIt"># installed with apt
 sudo apt remove crondeck
+sudo rm /etc/apt/sources.list.d/crondeck.list
+sudo rm /usr/share/keyrings/crondeck.gpg
 # installed as an AppImage
-rm -f ~/.local/bin/crondeck ~/.local/share/applications/crondeck.desktop
+rm -f ~/.local/bin/crondeck
+rm -f ~/.local/share/applications/crondeck.desktop
 # then your run history, backups and the helper
 rm -rf ~/.local/share/crondeck ~/.local/bin/crondeck-run</pre></div>
-    <p class="note">To remove the apt repository too: <code>sudo rm /etc/apt/sources.list.d/crondeck.list /usr/share/keyrings/crondeck.gpg</code></p>
    </div>
   </div>
  </section>
@@ -1263,6 +1313,9 @@ if(run&&out){
   busy=false;run.disabled=false;run.innerHTML="&#9654; Run it again"});
 }
 }
+</script>
+<script>
+document.querySelectorAll(".codebox").forEach(c=>{const p=c.querySelector("pre");if(p&&(p.id==="deps"||p.textContent.includes("\n")))c.classList.add("multi")});
 </script>
 </body>
 </html>
